@@ -1,0 +1,2760 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>إمبراطورية العقارات V15 — منافسة شرسة</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eaf0ec;color:#20332b;font-family:Arial,sans-serif;padding-bottom:85px}
+header{background:linear-gradient(130deg,#103c2e,#27815a);color:white;padding:18px 14px;border-radius:0 0 24px 24px;box-shadow:0 5px 18px #123c2b22}
+header h1{margin:0 0 5px;font-size:21px}
+header p{margin:0;color:#d0e8da;font-size:12px}
+.container{max-width:780px;margin:auto;padding:10px}
+.balance{background:linear-gradient(135deg,#154a37,#237653);color:white;padding:14px;border-radius:18px;margin-top:10px;box-shadow:0 5px 15px #174c3520}
+.balance small{color:#cce2d5}
+.amount{font-size:26px;font-weight:bold;margin:5px 0;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.amount .trend{font-size:13px;opacity:.9}
+.day-progress{height:5px;background:rgba(255,255,255,.18);border-radius:3px;margin-top:6px;overflow:hidden}
+.day-progress-fill{height:100%;background:linear-gradient(to right,#6ee0c8,#a8f0d8);border-radius:3px;transition:width .5s linear,opacity .3s;box-shadow:0 0 6px rgba(110,224,200,.6)}
+.day-progress-fill.paused{background:linear-gradient(to right,#f0c050,#f8d880)}
+.day-progress-fill.ringing{background:linear-gradient(to right,#e83a3a,#ff6060);animation:ringPulseBar .6s ease-in-out infinite}
+@keyframes ringPulseBar{0%,100%{opacity:1}50%{opacity:.5}}
+.day-status{display:flex;justify-content:space-between;align-items:center;margin-top:5px;font-size:11px;color:#cce2d5}
+.day-status b{color:#fff;font-weight:bold}
+
+/* Speed controls */
+.speed-bar{display:flex;gap:5px;margin-top:8px;align-items:center}
+.speed-bar span{font-size:11px;color:#cce2d5}
+.speed-btn{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:7px;padding:5px 10px;font-size:11px;font-weight:bold;cursor:pointer;font-family:inherit}
+.speed-btn.active{background:#6ee0c8;color:#0a3a30;border-color:#6ee0c8}
+
+/* Competition multi */
+.comp-multi{background:white;border-radius:14px;padding:10px 12px;margin:9px 0;box-shadow:0 3px 10px #183c2910;border:1px solid #e4ece6}
+.comp-multi-head{font-size:12px;font-weight:bold;margin-bottom:8px;color:#315d43;display:flex;justify-content:space-between;align-items:center}
+.comp-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:11px}
+.comp-row:last-child{margin-bottom:0}
+.comp-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.comp-name{flex:1;font-weight:bold;color:#20332b}
+.comp-money{font-size:10px;color:#63746a;min-width:70px;text-align:left}
+.comp-share-mini{height:8px;background:#f0f0f0;border-radius:4px;overflow:hidden;flex:1.2;max-width:90px}
+.comp-share-fill{height:100%;border-radius:4px;transition:width .5s}
+.player-row .comp-name{color:#176b4b}
+
+/* Events banner */
+.events-banner{margin:9px 0}
+.event-card{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:10px 12px;border-radius:12px;margin-bottom:6px;
+  font-size:12px;line-height:1.5;
+  animation:eventSlide .4s ease-out;
+}
+@keyframes eventSlide{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.event-card.boom{background:linear-gradient(135deg,#e2f2e9,#c8e8d4);border:1px solid #90c8a8;color:#176b4b}
+.event-card.bust{background:linear-gradient(135deg,#ffe0e0,#ffc8c8);border:1px solid #e87070;color:#8a2020}
+.event-card .ev-emoji{font-size:20px;flex-shrink:0}
+.event-card .ev-body{flex:1}
+.event-card .ev-title{font-weight:bold;font-size:12.5px;margin-bottom:2px}
+.event-card .ev-desc{font-size:11px;opacity:.85}
+.event-card .ev-days{font-size:10px;background:rgba(0,0,0,.1);padding:1px 6px;border-radius:8px;white-space:nowrap;flex-shrink:0}
+
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.stat{background:white;border-radius:14px;padding:11px;box-shadow:0 3px 10px #183c2910;border:1px solid #e4ece6}
+.stat small{color:#718078;font-size:11px}
+.stat strong{display:block;margin-top:4px;font-size:15px}
+
+.tax-banner{display:flex;justify-content:space-between;align-items:center;padding:11px 13px;border-radius:13px;margin:9px 0;font-size:12px;line-height:1.5;background:linear-gradient(135deg,#fff4d6,#ffe8b0);border:1.5px solid #f0c860;color:#7a5a10}
+.tax-banner.danger{background:linear-gradient(135deg,#ffe0e0,#ffc8c8);border-color:#e87070;color:#8a2020;animation:taxPulse 2s ease-in-out infinite}
+@keyframes taxPulse{0%,100%{box-shadow:0 3px 10px #e0505040}50%{box-shadow:0 3px 16px #e0505090}}
+.tax-banner .tax-title{font-weight:bold;font-size:12.5px;margin-bottom:2px}
+.tax-banner .tax-detail{font-size:10.5px;opacity:.85}
+.tax-banner .tax-amount{font-size:16px;font-weight:bold;white-space:nowrap}
+
+.section{margin-top:18px}
+.section h2{font-size:16px;margin:0 0 9px}
+.panel,.item{background:white;padding:12px;border-radius:14px;margin-bottom:9px;box-shadow:0 3px 12px #183c2910;border:1px solid #e6ede8}
+.city{background:linear-gradient(160deg,#d8e9dc,#b8d3bf);padding:6px;border-radius:16px;box-shadow:inset 0 0 20px #ffffff80}
+.city-title{text-align:center;font-weight:bold;padding:7px;color:#315d43;font-size:13px}
+
+/* MAP */
+.map{display:grid;grid-template-columns:minmax(0,1fr) 9px minmax(0,1fr) 9px minmax(0,1fr) 9px minmax(0,1fr) 9px minmax(0,1fr) 9px minmax(0,1fr);grid-template-rows:62px 9px 62px 9px 62px 9px 62px 9px 62px 9px 62px;gap:0;padding:4px;background:#1d2b21;border-radius:12px;overflow:hidden;box-shadow:inset 0 2px 8px #0008}
+.street{position:relative;background:#363a40;border:1.5px solid #909396;box-sizing:border-box;overflow:hidden}
+.street.horizontal{background:linear-gradient(to bottom,#2a2d32 0%,#3f4349 20%,#3f4349 80%,#2a2d32 100%)}
+.street.vertical{background:linear-gradient(to right,#2a2d32 0%,#3f4349 20%,#3f4349 80%,#2a2d32 100%)}
+.street.cross{background:#2e3238;border-color:#7a7d80}
+.street.horizontal::before{content:"";position:absolute;top:50%;left:0;right:0;height:1.5px;margin-top:-.75px;background:repeating-linear-gradient(to right,#f0d860 0,#f0d860 3px,transparent 3px,transparent 6px)}
+.street.vertical::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1.5px;margin-left:-.75px;background:repeating-linear-gradient(to bottom,#f0d860 0,#f0d860 3px,transparent 3px,transparent 6px)}
+
+.lot{position:relative;overflow:hidden;cursor:pointer;border:0;padding:0;border-radius:2px;display:flex;align-items:flex-end;justify-content:center;transition:filter .15s;box-shadow:inset 0 0 0 1px #0002}
+.lot:active{filter:brightness(.9)}
+.lot.vacant{background:linear-gradient(to bottom,#a8cc88,#7aa860)}
+.lot.owned-vacant{background:linear-gradient(to bottom,#b0d090,#80a868)}
+.lot.owned-vacant.taxed{background:linear-gradient(to bottom,#e8c888,#d0a860);border:1px solid #b08030}
+.lot.under-construction{background:linear-gradient(to bottom,#c8b088,#8a7a5c)}
+.lot.built{background:linear-gradient(to bottom,#b8d4a0,#88ac70)}
+.lot.competitor{background:linear-gradient(to bottom,#c8b8a0,#887860)}
+.lot.market{background:linear-gradient(to bottom,#a8d4c8,#789488)}
+.lot.vacant::after,.lot.owned-vacant::after,.lot.built::after,.lot.under-construction::after,.lot.market::after{content:"";position:absolute;inset:0;background-image:radial-gradient(circle at 25% 35%,#6a9a50 1px,transparent 1.5px),radial-gradient(circle at 65% 70%,#6a9a50 1px,transparent 1.5px),radial-gradient(circle at 85% 25%,#90c070 .5px,transparent 1px);background-size:10px 10px,13px 13px,8px 8px;opacity:.32;pointer-events:none}
+.lot.competitor::after{background-image:repeating-linear-gradient(45deg,rgba(200,40,40,.18) 0,rgba(200,40,40,.18) 2px,transparent 2px,transparent 6px);pointer-events:none}
+
+.lot-label{position:absolute;bottom:1px;left:50%;transform:translateX(-50%);background:rgba(15,30,20,.72);color:#fff;font-size:6px;padding:0 3px;border-radius:4px;white-space:nowrap;z-index:5;pointer-events:none;max-width:94%;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+.comp-label{background:rgba(140,20,20,.85)}
+.market-label{background:rgba(20,90,80,.85)}
+.tax-label{background:rgba(140,80,20,.9)}
+
+.rented-badge{position:absolute;top:2px;left:2px;background:rgba(20,90,50,.92);color:#fff;font-size:7px;padding:0 3px;border-radius:3px;z-index:5;pointer-events:none;line-height:1.3;border:1px solid #6ec890;font-weight:bold}
+.rented-badge.comp{background:rgba(140,20,20,.92);border-color:#e88}
+.tax-badge{position:absolute;top:2px;left:2px;background:rgba(200,120,20,.95);color:#fff;font-size:6px;padding:0 3px;border-radius:3px;z-index:5;pointer-events:none;line-height:1.3;border:1px solid #f0b040;font-weight:bold}
+.cond-badge{position:absolute;bottom:1px;right:1px;font-size:6px;padding:0 2px;border-radius:3px;z-index:5;pointer-events:none;color:#fff;line-height:1.3}
+.cond-good{background:rgba(30,120,60,.9)}
+.cond-warn{background:rgba(200,140,20,.9)}
+.cond-bad{background:rgba(180,30,30,.9)}
+
+.comp-flag{position:absolute;top:2px;right:2px;width:2px;height:11px;background:#444;z-index:4}
+.comp-flag::before{content:"";position:absolute;top:0;left:2px;width:9px;height:6px;border-radius:0 2px 2px 0;border:1px solid #701010;border-right:0}
+
+.tree{position:absolute;z-index:1;width:8px;height:10px;background:radial-gradient(circle at 35% 30%,#7ec25a,#4a9a30 70%,#2a7a20);border-radius:50% 50% 45% 45%;box-shadow:1px 1px 2px #0004}
+.tree::after{content:"";position:absolute;bottom:-2px;left:50%;width:1px;height:2px;background:#5a3a20;transform:translateX(-50%)}
+.tree.t1{top:3px;left:3px}
+.tree.t2{bottom:11px;right:4px;width:6px;height:8px}
+
+.for-sale{position:absolute;top:9px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;z-index:2}
+.sign-board{background:#f8e050;color:#4a2800;padding:0 3px;border:1px solid #8a6a10;border-radius:2px;font-size:6px;font-weight:bold;white-space:nowrap;box-shadow:1px 1px 2px #0004}
+.sign-board.teal{background:#6ee0c8;color:#0a3a30;border-color:#208070}
+.sign-post{width:1px;height:7px;background:#6a4a2a}
+
+.crane{position:absolute;top:4px;left:7px;width:18px;height:22px;z-index:1}
+.crane-base{position:absolute;bottom:0;left:3px;width:2px;height:18px;background:linear-gradient(to right,#d8b038,#f0c850,#c8a028)}
+.crane-arm{position:absolute;top:0;left:0;width:18px;height:1.5px;background:linear-gradient(to bottom,#f0c850,#c8a028);border-radius:1px}
+.crane-hook{position:absolute;top:1.5px;right:0;width:1px;height:7px;background:#333}
+.scaffold{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);display:flex;gap:1px;z-index:1;align-items:flex-end}
+.brick{width:6px;height:4px;background:linear-gradient(to bottom,#c87050,#a85030);border:1px solid #803020;border-radius:1px}
+.brick:nth-child(2){height:6px}
+
+.stars{position:absolute;top:1px;left:2px;font-size:6px;z-index:4;background:rgba(40,20,0,.55);border-radius:3px;padding:0 1px;color:#ffd700}
+
+.bld{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;margin-bottom:8px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}
+.bld-win{background:linear-gradient(to bottom,#a8d8f0,#78b8d8 50%,#5898b8);border:1px solid #3a6878;box-shadow:inset 0 0 1px #0006}
+.bld-house{width:74%;max-width:76px}
+.bld-house .bld-roof{width:100%;height:10px;background:linear-gradient(to bottom,#d85848,#c04838 40%,#983028);clip-path:polygon(50% 0%,100% 100%,0% 100%);margin-bottom:-1px}
+.bld-house .bld-body{width:100%;height:19px;background:linear-gradient(to right,#e8dcc0,#f4e8cc 50%,#e0d4b4);border:1px solid #a09070;border-top:0;display:flex;align-items:flex-end;justify-content:space-around;padding:1px 2px 0}
+.bld-house .bld-win{width:20%;height:6px;align-self:flex-start;margin-top:1px;border-radius:1px}
+.bld-house .bld-door{width:16%;height:10px;background:linear-gradient(to bottom,#7a5a30,#5a4020);border-radius:1px 1px 0 0;border:1px solid #4a3010}
+.bld-family{width:88%;max-width:90px}
+.bld-family .bld-body{height:21px;justify-content:space-evenly;padding:1px 1px 0}
+.bld-family .bld-win{width:15%;height:6px}
+.bld-family .bld-door{width:13%;height:11px}
+.bld-apartment{width:62%;max-width:66px}
+.bld-apartment .bld-body{width:100%;height:30px;background:linear-gradient(to right,#c8b898,#e0d4b4 50%,#c0b090);border:1px solid #8a7a5a;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr 1fr;gap:1px;padding:1.5px}
+.bld-apartment .bld-win{border-radius:1px}
+.bld-villa{width:80%;max-width:80px}
+.bld-villa .bld-roof{width:100%;height:9px;background:linear-gradient(to bottom,#e0b060,#c89040);clip-path:polygon(8% 100%,18% 0%,82% 0%,92% 100%);margin-bottom:-1px}
+.bld-villa .bld-body{width:100%;height:22px;background:linear-gradient(to right,#f4ecd8,#fff8e8 50%,#ece4c8);border:1px solid #a09070;border-top:0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.5px;padding:2px 1px;align-items:end}
+.bld-villa .bld-win{height:6px;border-radius:1px}
+.bld-villa .bld-door{width:100%;height:10px;background:linear-gradient(to bottom,#8a6a40,#5a4020);border:1px solid #3a2810;border-radius:1px 1px 0 0}
+.bld-shop{width:86%;max-width:88px}
+.bld-shop .bld-awning{width:100%;height:6px;background:repeating-linear-gradient(to right,#d84040 0,#d84040 4px,#f8f8f8 4px,#f8f8f8 8px);border-radius:2px 2px 0 0;border:1px solid #a02020;border-bottom:0;margin-bottom:-1px}
+.bld-shop .bld-body{width:100%;height:22px;background:linear-gradient(to bottom,#f8f0c8,#e8dca8);border:1px solid #a09050;display:flex;align-items:center;justify-content:space-around;padding:1px}
+.bld-shop .bld-win{width:35%;height:11px;background:linear-gradient(to bottom,#b8e0f0,#80c0d8);border-radius:1px}
+.bld-shop .bld-door{width:22%;height:17px;background:linear-gradient(to bottom,#8a6a40,#5a4020);border:1px solid #3a2810;border-radius:1px 1px 0 0;align-self:flex-end}
+.bld-office{width:58%;max-width:62px}
+.bld-office .bld-body{width:100%;height:34px;background:linear-gradient(to right,#4a7aa0,#6a9ac0 50%,#4a7aa0);border:1px solid #3a5a80;display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:repeat(4,1fr);gap:1px;padding:1.5px}
+.bld-office .bld-win{background:linear-gradient(to bottom,#a0d8f0,#70b0d0);border:1px solid #4a8098;border-radius:1px}
+/* New building types */
+.bld-hotel{width:70%;max-width:72px}
+.bld-hotel .bld-body{width:100%;height:32px;background:linear-gradient(to right,#5a8a9a,#7ab0c0 50%,#5a8a9a);border:1px solid #3a6a7a;display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:repeat(3,1fr);gap:1px;padding:1.5px}
+.bld-warehouse{width:90%;max-width:92px}
+.bld-warehouse .bld-body{width:100%;height:20px;background:linear-gradient(to bottom,#a0a8b0,#8890a0);border:1px solid #606870;display:flex;align-items:center;justify-content:center}
+.bld-warehouse .bld-door{width:30%;height:14px;background:#4a5058;border:1px solid #303840;border-radius:1px}
+
+.legend{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;font-size:9px;color:#627168;margin-top:8px}
+.tabs{display:flex;gap:5px;margin:12px 0;overflow-x:auto;padding-bottom:2px}
+.tab{flex:1;min-width:60px;background:#dce8e1;color:#315244;padding:10px 4px;white-space:nowrap;border:0;border-radius:9px;font-family:inherit;font-size:12px;font-weight:bold;cursor:pointer}
+.tab.active{background:#174d3b;color:white;box-shadow:0 3px 9px #174d3b30}
+.itemhead{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.item h3{margin:0 0 4px;font-size:14px}
+.price{font-size:15px;font-weight:bold;color:#176b4b;white-space:nowrap;text-align:left}
+.price.up{color:#176b4b}
+.price.down{color:#a12b2b}
+.details{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;color:#718078;font-size:11px}
+.actions{display:flex;gap:6px;flex-wrap:wrap}
+button{border:0;border-radius:9px;padding:10px 11px;font-family:inherit;font-size:12px;font-weight:bold;cursor:pointer}
+.buy{background:#176b4b;color:white;flex:1}
+.sell{background:#fae6e6;color:#a12b2b;flex:1}
+.rent{background:#e2f2e9;color:#176344;flex:1}
+.repair{background:#fff0d9;color:#8b5b13;flex:1}
+.fix{background:#e8f0ff;color:#1a4a8a;flex:1}
+.primary{background:#176b4b;color:white;width:100%;padding:12px}
+.daybtn{background:#e1eee5;color:#17573c;width:100%;padding:12px}
+.pausebtn{background:#fff0d9;color:#8b5b13;width:100%;padding:12px;margin-top:6px}
+.pausebtn.paused{background:#e2f2e9;color:#176344}
+input,select{width:100%;padding:11px;border:1px solid #cbd9cf;border-radius:9px;background:white;font-family:inherit;margin:7px 0;font-size:13px}
+label{font-size:11px;color:#63746a}
+.notice{padding:10px;border-radius:10px;background:#edf5ee;color:#315d43;font-size:12px;line-height:1.6;margin:9px 0}
+
+.trend-ind{font-size:11px;font-weight:bold;padding:1px 5px;border-radius:6px;white-space:nowrap;display:inline-block}
+.trend-up{background:#e2f2e9;color:#176b4b}
+.trend-down{background:#ffe0e0;color:#a12b2b}
+.trend-flat{background:#eef0f2;color:#63746a}
+
+.price-change{display:inline-block;font-size:10px;font-weight:bold;padding:1px 5px;border-radius:5px;margin-right:4px}
+.pc-up{background:#e2f2e9;color:#176b4b}
+.pc-down{background:#ffe0e0;color:#a12b2b}
+
+.area-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:8px 0}
+.area-card{background:white;border-radius:10px;padding:9px;text-align:center;border:1px solid #e0e8e2}
+.area-card .an{font-size:10px;color:#63746a;margin-bottom:4px}
+.area-card .av{font-size:13px;font-weight:bold}
+.area-card.boom{background:#e2f2e9;border-color:#90c8a8}
+.area-card.bust{background:#ffe0e0;border-color:#e87070}
+
+.phone{background:#fff9e9;border:2px solid #f0dfb5;border-radius:14px;padding:14px;margin-top:9px;transition:border-color .3s,box-shadow .3s}
+.phone.ringing{animation:phoneRingPulse .9s ease-in-out infinite;border-color:#e8a838}
+.phone.ringing.comp{animation:compRingPulse .9s ease-in-out infinite}
+@keyframes phoneRingPulse{0%,100%{box-shadow:0 0 0 0 rgba(232,168,56,.45);transform:scale(1)}50%{box-shadow:0 0 0 10px rgba(232,168,56,0);transform:scale(1.015)}}
+@keyframes compRingPulse{0%,100%{box-shadow:0 0 0 0 rgba(200,56,56,.5);transform:scale(1)}50%{box-shadow:0 0 0 12px rgba(200,56,56,0);transform:scale(1.015)}}
+.phone-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.phone-avatar{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff;font-weight:bold;flex-shrink:0}
+.phone-title{flex:1}
+.phone-title h3{margin:0;font-size:14px}
+.phone-title .sub{font-size:11px;opacity:.75}
+.phone-body{font-size:12px;line-height:1.65;margin-bottom:8px}
+.phone-details{background:rgba(0,0,0,.04);border-radius:10px;padding:10px;margin:8px 0;font-size:11.5px}
+.phone-details .row{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid rgba(0,0,0,.05)}
+.phone-details .row:last-child{border-bottom:0}
+.phone-details .lbl{color:#63746a}
+.phone-details .val{font-weight:bold}
+.deal-indicator{display:inline-block;padding:3px 9px;border-radius:8px;font-size:11px;font-weight:bold;margin-top:4px}
+.deal-good{background:#e2f2e9;color:#176b4b}
+.deal-bad{background:#ffe0e0;color:#a12b2b}
+.deal-neutral{background:#eef0f2;color:#555}
+.phone .offer-price{display:inline-block;background:#176b4b;color:#fff;padding:5px 12px;border-radius:8px;font-size:16px;font-weight:bold;margin:4px 0}
+.phone .offer-price.comp{background:#a12b2b}
+.phone-actions{display:flex;gap:6px;margin-top:10px}
+.phone-actions button{flex:1;font-size:11px;padding:11px 8px}
+.accept{background:#176b4b;color:white}
+.accept.comp{background:#8a2020}
+.reject{background:#eee;color:#555}
+
+.empty-box{text-align:center;background:white;border-radius:13px;padding:22px;color:#75827b;font-size:13px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:8px 2px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -3px 15px #0001;z-index:5}
+.nav button{background:white;color:#607267;font-size:10px;padding:6px 3px}
+.nav button.active{color:#147348}
+#message{display:none;position:fixed;top:15px;left:50%;transform:translateX(-50%);background:#153d30;color:white;padding:12px 16px;border-radius:11px;z-index:10;text-align:center;width:max-content;max-width:90%;font-size:13px}
+footer{text-align:center;color:#89948d;font-size:10px;padding:16px}
+hr{border:0;border-top:1px solid #eee;margin:13px 0}
+.section-title{font-size:13px;margin:8px 4px 6px}
+
+.sentiment{display:flex;align-items:center;gap:6px;padding:8px 11px;border-radius:9px;font-size:11px;font-weight:bold;margin-bottom:8px}
+.sentiment.boom{background:#fff4d6;color:#7a5a10}
+.sentiment.recession{background:#e6eef4;color:#3a4a5a}
+.sentiment.stable{background:#edf5ee;color:#315d43}
+.sentiment.crash{background:#ffe0e0;color:#7a1010;border:1px solid #f0b0b0}
+
+.chart-wrap{background:#f5f8f6;border-radius:9px;padding:8px;margin:7px 0}
+.chart-bars{display:flex;align-items:flex-end;gap:2px;height:80px}
+.chart-bar{flex:1;background:linear-gradient(to top,#176b4b,#2ea36d);border-radius:2px 2px 0 0;min-height:3px}
+.chart-labels{display:flex;justify-content:space-between;font-size:9px;color:#718078;margin-top:4px}
+
+.ach-list{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ach-item{background:#f5f8f6;border-radius:9px;padding:8px;border:1px solid #e0e8e2;font-size:10px;color:#718078;text-align:center;line-height:1.4}
+.ach-item.locked{opacity:.5;filter:grayscale(1)}
+.ach-item.unlocked{background:#fff5cc;border-color:#e8c860;color:#6a4a10;font-weight:bold}
+.ach-emoji{display:block;font-size:16px;margin-bottom:2px}
+
+.slot-tabs{display:flex;gap:5px;margin:7px 0}
+.slot-tab{flex:1;padding:9px 3px;background:#dce8e1;color:#315244;border:0;border-radius:8px;font-size:11px;font-weight:bold;font-family:inherit;cursor:pointer}
+.slot-tab.active{background:#174d3b;color:white}
+.slot-tab small{display:block;font-size:9px;font-weight:normal;opacity:.8;margin-top:2px}
+
+.time-panel{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+.time-status{grid-column:1/-1;text-align:center;font-size:11px;color:#63746a;padding:7px;background:#f5f8f6;border-radius:7px;margin-bottom:2px}
+.time-status b{color:#176b4b}
+
+.tax-table{width:100%;border-collapse:collapse;font-size:11px;margin-top:6px}
+.tax-table th{background:#f5f8f6;padding:6px;text-align:right;font-weight:bold;color:#315d43;border-bottom:1px solid #e0e8e2}
+.tax-table td{padding:6px;border-bottom:1px solid #f0f0f0;color:#555}
+.tax-table tr.active td{background:#fff4d6;color:#7a5a10;font-weight:bold}
+.tax-table tr.danger td{background:#ffe0e0;color:#8a2020;font-weight:bold}
+
+.comp-feed{max-height:220px;overflow-y:auto;background:#f9fbfa;border-radius:10px;border:1px solid #e0e8e2;margin-top:6px}
+.comp-feed-item{padding:7px 10px;border-bottom:1px solid #eef2ef;display:flex;gap:8px;align-items:flex-start;font-size:11px;line-height:1.5}
+.comp-feed-item:last-child{border-bottom:0}
+.comp-feed-day{color:#999;font-size:10px;white-space:nowrap;background:#e8f0ea;padding:1px 5px;border-radius:4px}
+.comp-feed-text{color:#315d43;flex:1}
+
+.comp-compare{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.comp-compare-card{background:#f9fbfa;border-radius:9px;padding:9px;border:1px solid #e0e8e2;text-align:center}
+.comp-compare-card .lbl{font-size:10px;color:#718078;margin-bottom:3px}
+.comp-compare-card .val{font-size:14px;font-weight:bold}
+.comp-compare-card .val.you{color:#176b4b}
+.comp-compare-card .val.comp{color:#a12b2b;font-size:11px;margin-top:2px}
+
+.weekly-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:100;align-items:center;justify-content:center;padding:20px}
+.weekly-modal.show{display:flex}
+.weekly-modal-content{background:white;border-radius:16px;padding:20px;max-width:420px;width:100%;max-height:85vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.weekly-modal h2{margin:0 0 14px;font-size:18px;text-align:center;color:#176b4b}
+.weekly-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eef2ef;font-size:12px}
+.weekly-row:last-child{border-bottom:0}
+.weekly-row .lbl{color:#718078}
+.weekly-row .you{color:#176b4b;font-weight:bold}
+.weekly-row .comp{color:#a12b2b;font-weight:bold}
+.weekly-summary{margin-top:12px;padding:12px;border-radius:10px;text-align:center;font-size:14px;font-weight:bold}
+.weekly-summary.win{background:#e2f2e9;color:#176b4b}
+.weekly-summary.lose{background:#ffe0e0;color:#a12b2b}
+.weekly-summary.tie{background:#f5f8f6;color:#555}
+
+.sparkline{display:inline-flex;align-items:flex-end;gap:1px;height:14px;vertical-align:middle;margin-left:4px}
+.sparkline-bar{width:2px;background:#718078;border-radius:1px;min-height:2px;opacity:.7}
+.sparkline-bar.up{background:#176b4b}
+.sparkline-bar.down{background:#a12b2b}
+
+.comp-detail-card{background:#f9fbfa;border-radius:10px;padding:10px;margin-bottom:8px;border:1px solid #e0e8e2}
+.comp-detail-card .cd-head{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.comp-detail-card .cd-name{font-weight:bold;font-size:13px}
+.comp-detail-card .cd-strat{font-size:10px;color:#718078}
+.comp-detail-card .cd-stats{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:4px;font-size:11px}
+.comp-detail-card .cd-stats span{background:#fff;padding:4px 6px;border-radius:6px;text-align:center}
+
+@media(max-width:400px){
+  .container{padding:7px}
+  .map{grid-template-columns:minmax(0,1fr) 6px minmax(0,1fr) 6px minmax(0,1fr) 6px minmax(0,1fr) 6px minmax(0,1fr) 6px minmax(0,1fr);grid-template-rows:50px 6px 50px 6px 50px 6px 50px 6px 50px 6px 50px;padding:3px}
+  .bld{margin-bottom:6px}
+  .bld-house .bld-body{height:15px}
+  .bld-house .bld-roof{height:8px}
+  .bld-family .bld-body{height:17px}
+  .bld-apartment .bld-body{height:24px}
+  .bld-villa .bld-body{height:17px}
+  .bld-villa .bld-roof{height:7px}
+  .bld-shop .bld-body{height:17px}
+  .bld-shop .bld-awning{height:5px}
+  .bld-office .bld-body{height:27px}
+  .lot-label{font-size:5px;padding:0 2px}
+  .tree{width:7px;height:8px}
+  .tree.t1{top:2px;left:2px}
+  .tree.t2{bottom:9px;right:3px;width:5px;height:6px}
+  .crane{top:3px;left:5px;width:14px;height:18px}
+  .crane-base{height:14px;left:2px}
+  .crane-arm{width:14px;height:1.5px}
+  .crane-hook{height:5px}
+  .brick{width:5px;height:3px}
+  .brick:nth-child(2){height:5px}
+  .for-sale{top:7px}
+  .sign-board{font-size:5px;padding:0 2px}
+  .sign-post{height:5px}
+  .comp-flag{top:1px;right:1px;height:9px}
+  .comp-flag::before{width:7px;height:5px}
+  .amount{font-size:23px}
+  .stars{font-size:5px;padding:0 1px}
+  .ach-list{grid-template-columns:1fr}
+  .chart-bars{height:65px}
+  .rented-badge{font-size:6px;padding:0 2px}
+  .cond-badge{font-size:5px}
+  .tax-badge{font-size:5px}
+  .tax-banner{font-size:11px;padding:10px}
+  .area-card{padding:7px}
+  .area-card .av{font-size:12px}
+  .event-card{font-size:11px;padding:9px 10px}
+  .event-card .ev-title{font-size:11.5px}
+  .event-card .ev-desc{font-size:10px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🏙️ إمبراطورية العقارات V15</h1>
+<p>5 منافسين • استراتيجيات مختلفة • سوق قاسي</p>
+</header>
+
+<div class="container">
+<div class="balance">
+<small>💰 رأس المال</small>
+<div class="amount" id="money">500,000 د.ت <span class="trend" id="moneyTrend"></span></div>
+<div class="day-status">
+<span id="date">اليوم 1</span>
+<span id="dayCountdown"></span>
+</div>
+<div class="day-progress"><div class="day-progress-fill" id="dayProgressFill"></div></div>
+<div class="speed-bar">
+  <span>السرعة:</span>
+  <button class="speed-btn active" id="spd1" onclick="setSpeed(1)">x1</button>
+  <button class="speed-btn" id="spd2" onclick="setSpeed(2)">x2</button>
+  <button class="speed-btn" id="spd3" onclick="setSpeed(3)">x3</button>
+</div>
+</div>
+
+<!-- Multi Competition Banner -->
+<div class="comp-multi" id="compMultiBanner">
+  <div class="comp-multi-head">
+    <span>⚔️ حصة السوق</span>
+    <span style="font-size:10px;color:#718078" id="playerRankTxt">ترتيبك: —</span>
+  </div>
+  <div id="compRows"></div>
+</div>
+
+<!-- Active Economic Events -->
+<div id="eventsBanner" class="events-banner"></div>
+
+<div class="stats">
+<div class="stat"><small>🏠 العقارات</small><strong id="owned">0</strong></div>
+<div class="stat"><small>🌳 الأراضي</small><strong id="lands">0</strong></div>
+<div class="stat"><small>💵 دخل الإيجار <span id="penaltyTag" style="color:#a12b2b;font-size:9px"></span></small><strong id="income">0</strong></div>
+<div class="stat"><small>💎 صافي الثروة</small><strong id="wealth">500,000</strong></div>
+<div class="stat"><small>🏦 الديون</small><strong id="debt">0</strong></div>
+<div class="stat"><small>⭐ مستوى الشركة</small><strong id="level">1</strong></div>
+</div>
+
+<div id="taxBanner" class="tax-banner" style="display:none">
+  <div>
+    <div class="tax-title" id="taxTitle">📋 ضريبة الأراضي غير المستغلة</div>
+    <div class="tax-detail" id="taxDetail"></div>
+  </div>
+  <div class="tax-amount" id="taxAmount">0</div>
+</div>
+
+<div class="section">
+<h2>🗺️ المدينة (36 أرضاً)</h2>
+<div class="city">
+<div class="city-title">🏙️ مدينة المستثمرين</div>
+<div class="map" id="map"></div>
+<div class="legend">
+<span>🟩 للبيع</span><span>🟦 بسوق</span><span>🟨 بناء</span><span>🏠 ممتلكاتك</span><span>🏴 منافس</span><span>🔑 مؤجر</span><span>📋 ضريبة</span>
+</div>
+</div>
+</div>
+
+<div class="section">
+<h2>📊 حالة السوق بالمناطق</h2>
+<div class="area-grid" id="areaGrid"></div>
+</div>
+
+<div class="section">
+<h2>📞 مركز الاتصالات</h2>
+<div class="panel">
+<div class="sentiment" id="sentiment">📊 السوق مستقر</div>
+<button class="primary" onclick="makeCall()">📱 استقبال مكالمة</button>
+<div id="callResult"></div>
+</div>
+</div>
+
+<div class="section">
+<h2>🏢 إدارة الإمبراطورية</h2>
+<div class="tabs">
+<button class="tab active" id="marketTab" onclick="showTab('market')">السوق</button>
+<button class="tab" id="mineTab" onclick="showTab('mine')">ممتلكاتي</button>
+<button class="tab" id="buildTab" onclick="showTab('build')">البناء</button>
+<button class="tab" id="bankTab" onclick="showTab('bank')">البنك</button>
+<button class="tab" id="companyTab" onclick="showTab('company')">الشركة</button>
+</div>
+<div id="items"></div>
+</div>
+
+<div class="section">
+<h2>⏱️ مرور الوقت</h2>
+<div class="panel">
+<div class="notice">يمر يوم كل <b id="daySecTxt">30</b> ثانية (حسب السرعة). الأسعار تتغير، المنافسون يتحركون، والأحداث تؤثر. <b style="color:#a12b2b">⚠️ عمولة 5% عند الشراء والبيع — لا تشترِ للبيع السريع!</b></div>
+<div class="notice" id="eventLine">📰 السوق مستقر</div>
+<div class="time-panel">
+<div class="time-status" id="timeStatus">⏱️ الزمن يعمل</div>
+<button class="daybtn" onclick="manualNextDay()">⏩ تقديم اليوم</button>
+<button class="pausebtn" id="pauseBtn" onclick="togglePause()">⏸️ إيقاف الزمن</button>
+</div>
+</div>
+</div>
+
+<footer>Real Estate Empire V15 • 5 Competitors • Real Market</footer>
+</div>
+
+<div class="nav">
+<button class="active" onclick="showTab('market')">🏘️<br>السوق</button>
+<button onclick="showTab('mine')">🏠<br>ممتلكاتي</button>
+<button onclick="showTab('build')">🔨<br>البناء</button>
+<button onclick="showTab('bank')">🏦<br>البنك</button>
+<button onclick="showTab('company')">🏢<br>الشركة</button>
+</div>
+<div id="message"></div>
+
+<div id="weeklyReport" class="weekly-modal">
+  <div class="weekly-modal-content">
+    <h2 id="weeklyTitle">📊 تقرير المنافسة</h2>
+    <div id="weeklyReportContent"></div>
+    <button class="primary" style="margin-top:14px" onclick="closeWeeklyReport()">حسناً</button>
+  </div>
+</div>
+
+<script>
+/* ============ CONSTANTS ============ */
+const TYPES=[
+{name:"منزل صغير",emoji:"🏠",cost:22000,value:34000,rent:120,size:80,days:2},
+{name:"شقة عصرية",emoji:"🏢",cost:38000,value:56000,rent:200,size:110,days:3},
+{name:"منزل عائلي",emoji:"🏡",cost:55000,value:79000,rent:290,size:150,days:4},
+{name:"فيلا فاخرة",emoji:"🏰",cost:105000,value:145000,rent:600,size:250,days:5},
+{name:"متجر تجاري",emoji:"🏬",cost:75000,value:105000,rent:430,size:180,days:4},
+{name:"مكتب تجاري",emoji:"🏢",cost:90000,value:128000,rent:510,size:200,days:4},
+/* NEW TYPES */
+{name:"فندق صغير",emoji:"🏨",cost:140000,value:195000,rent:780,size:300,days:6},
+{name:"مستودع",emoji:"🏭",cost:65000,value:88000,rent:380,size:400,days:3}
+];
+
+const ORIGINAL=[
+{name:"منزل صغير",emoji:"🏠",price:35000,rent:120,size:80},
+{name:"شقة عصرية",emoji:"🏢",price:48000,rent:170,size:90},
+{name:"منزل عائلي",emoji:"🏡",price:68000,rent:240,size:130},
+{name:"فيلا فاخرة",emoji:"🏰",price:125000,rent:480,size:220},
+{name:"شقة وسط المدينة",emoji:"🏙️",price:57000,rent:210,size:105},
+{name:"متجر تجاري",emoji:"🏬",price:95000,rent:420,size:170},
+{name:"فندق صغير",emoji:"🏨",price:160000,rent:720,size:280},
+{name:"مستودع",emoji:"🏭",price:72000,rent:350,size:380}
+];
+
+const AREA_PATTERN=[
+"الضواحي","الضواحي","الضواحي","وسط المدينة","وسط المدينة","وسط المدينة",
+"الضواحي","الضواحي","وسط المدينة","وسط المدينة","الحي الراقي","الحي الراقي",
+"الضواحي","وسط المدينة","وسط المدينة","الحي الراقي","الحي الراقي","الحي الراقي",
+"الضواحي","وسط المدينة","وسط المدينة","الحي الراقي","الحي الراقي","الحي الراقي",
+"الضواحي","الضواحي","وسط المدينة","وسط المدينة","الحي الراقي","الحي الراقي",
+"الضواحي","الضواحي","الضواحي","وسط المدينة","وسط المدينة","وسط المدينة"
+];
+
+const AREA_BASE_PRICE={"الضواحي":18000,"وسط المدينة":35000,"الحي الراقي":60000};
+const AREA_INCREMENT={"الضواحي":1200,"وسط المدينة":2000,"الحي الراقي":3000};
+const AREA_VOLATILITY={"الضواحي":0.038,"وسط المدينة":0.045,"الحي الراقي":0.042};
+
+const TOTAL_LANDS=36;
+const TAB_ORDER=["market","mine","build","bank","company"];
+const BASE_DAY_MS=30000;
+
+const BUY_SPREAD=0.05;
+const SELL_SPREAD=0.05;
+
+const UPGRADE_COSTS=[0.10,0.20,0.35];
+const UPGRADE_MULTS=[{v:1.18,r:1.20},{v:1.25,r:1.30},{v:1.35,r:1.40}];
+const MAX_LEVEL=3;
+
+const ECONOMIC_EVENTS=[
+  {id:"school",   emoji:"🏫", name:"مدرسة جديدة",      areas:["الضواحي"],              impact:1.18, duration:5, type:"boom", desc:"ارتفاع الطلب على السكن العائلي"},
+  {id:"highway",  emoji:"🛣️", name:"طريق سريع جديد",   areas:["الضواحي","وسط المدينة"], impact:1.12, duration:7, type:"boom", desc:"تحسين الوصول يرفع الأسعار"},
+  {id:"water",    emoji:"💧", name:"انقطاع المياه",     areas:["الضواحي"],              impact:0.82, duration:3, type:"bust", desc:"سكان يهجرون المنطقة"},
+  {id:"mall",     emoji:"🛍️", name:"مول تجاري جديد",   areas:["وسط المدينة"],           impact:1.20, duration:6, type:"boom", desc:"الحيوية التجارية ترتفع"},
+  {id:"traffic",  emoji:"🚗", name:"ازدحام مروري",     areas:["وسط المدينة"],           impact:0.88, duration:4, type:"bust", desc:"السكان يفضلون الهدوء"},
+  {id:"metro",    emoji:"🚇", name:"مترو جديد",         areas:["وسط المدينة"],           impact:1.25, duration:8, type:"boom", desc:"نقلة نوعية في النقل"},
+  {id:"luxury",   emoji:"💎", name:"مشروع فاخر",        areas:["الحي الراقي"],            impact:1.22, duration:5, type:"boom", desc:"جذب أثرياء جدد"},
+  {id:"pollution",emoji:"🏭", name:"تلوث صناعي",        areas:["الحي الراقي","وسط المدينة"], impact:0.80, duration:4, type:"bust", desc:"البيئة تسوء"},
+  {id:"crime",    emoji:"🚨", name:"ارتفاع الجريمة",     areas:["الضواحي"],              impact:0.75, duration:3, type:"bust", desc:"مخاوف أمنية"},
+  {id:"tourism",  emoji:"✈️", name:"ازدهار سياحي",      areas:["الحي الراقي","وسط المدينة"], impact:1.18, duration:7, type:"boom", desc:"طلب على الإيجار قصير المدى"},
+  {id:"factory",  emoji:"🏭", name:"مصنع جديد",          areas:["الضواحي"],              impact:1.14, duration:6, type:"boom", desc:"فرص عمل جديدة"},
+  {id:"tech",     emoji:"💻", name:"مركز تقني",          areas:["وسط المدينة","الحي الراقي"], impact:1.28, duration:9, type:"boom", desc:"موجة توظيف تقني"},
+  {id:"ratehike", emoji:"📈", name:"رفع أسعار الفائدة", areas:["الضواحي","وسط المدينة","الحي الراقي"], impact:0.90, duration:5, type:"bust", desc:"القروض أغلى — الطلب ينخفض"},
+  {id:"stimulus", emoji:"💵", name:"حزمة تحفيزية",       areas:["الضواحي","وسط المدينة","الحي الراقي"], impact:1.10, duration:4, type:"boom", desc:"سيولة إضافية في السوق"}
+];
+
+const ACHIEVEMENTS=[
+  {id:"first_land",  name:"أول أرض",     emoji:"🌱", check:g=>g.lands.some(l=>l.owned)},
+  {id:"first_house", name:"أول منزل",    emoji:"🏠", check:g=>g.owned.length>=1},
+  {id:"renting",     name:"مؤجر",         emoji:"💰", check:g=>g.owned.some(p=>p.rented)},
+  {id:"millionaire", name:"مليونير",      emoji:"💎", check:g=>g.money>=1000000},
+  {id:"tycoon",      name:"قطب عقاري",   emoji:"🏙️", check:g=>g.owned.length>=10},
+  {id:"office",      name:"صاحب مكتب",    emoji:"🏢", check:g=>g.office},
+  {id:"full_staff",  name:"فريق كامل",    emoji:"👥", check:g=>g.staff>=10},
+  {id:"upgraded",    name:"خبير تطوير",   emoji:"⭐", check:g=>g.owned.some(p=>(p.level||0)>=MAX_LEVEL)},
+  {id:"top3",        name:"ضمن الثلاثة",  emoji:"🥉", check:g=>getPlayerRank()<=3},
+  {id:"number1",     name:"الأول",        emoji:"🥇", check:g=>getPlayerRank()===1},
+  {id:"landlord",    name:"مالك أراضٍ",   emoji:"🌳", check:g=>g.lands.filter(l=>l.owned).length>=10},
+  {id:"hotel",       name:"صاحب فندق",    emoji:"🏨", check:g=>g.owned.some(p=>p.name==="فندق صغير")}
+];
+
+const TAX_BRACKETS=[
+  {min:0,  max:2,       rate:0,     label:"معفى"},
+  {min:3,  max:5,       rate:0.0015,label:"0.15%"},
+  {min:6,  max:8,       rate:0.0035,label:"0.35%"},
+  {min:9,  max:11,      rate:0.0065,label:"0.65%"},
+  {min:12, max:14,      rate:0.010, label:"1.0%"},
+  {min:15, max:Infinity,rate:0.015, label:"1.5%"}
+];
+
+const SLOT_KEY=s=>"estateEmpireV15_slot"+s;
+
+/* ============ COMPETITORS DEFINITION ============ */
+const COMP_TEMPLATES=[
+  {
+    id:1, name:"شركة الإعمار الكبرى", short:"الإعمار", color:"#c0392b",
+    strategy:"aggressive", strategyName:"عدواني",
+    startMoney:500000, aggression:1.3,
+    preferredAreas:["وسط المدينة","الضواحي"],
+    buyChance:0.42, buildChance:0.32, rentChance:0.48, sellChance:0.07, marketBuyChance:0.36,
+    ringFreq:[280,340], ringGap:0.55, ringBeeps:4
+  },
+  {
+    id:2, name:"مجموعة البناء الحديث", short:"البناء", color:"#2980b9",
+    strategy:"builder", strategyName:"بنّاء",
+    startMoney:500000, aggression:1.0,
+    preferredAreas:["الحي الراقي","وسط المدينة"],
+    buyChance:0.26, buildChance:0.52, rentChance:0.38, sellChance:0.05, marketBuyChance:0.22,
+    ringFreq:[360,420], ringGap:0.7, ringBeeps:3
+  },
+  {
+    id:3, name:"شركة الإيجارات الذكية", short:"الإيجار", color:"#8e44ad",
+    strategy:"landlord", strategyName:"مؤجر",
+    startMoney:500000, aggression:1.1,
+    preferredAreas:["الضواحي","وسط المدينة"],
+    buyChance:0.28, buildChance:0.38, rentChance:0.72, sellChance:0.04, marketBuyChance:0.25,
+    ringFreq:[300,380,460], ringGap:0.45, ringBeeps:3
+  },
+  {
+    id:4, name:"تجارة العقارات السريعة", short:"المضارب", color:"#d35400",
+    strategy:"flipper", strategyName:"مضارب",
+    startMoney:500000, aggression:1.4,
+    preferredAreas:["وسط المدينة","الضواحي"],
+    buyChance:0.45, buildChance:0.18, rentChance:0.22, sellChance:0.28, marketBuyChance:0.50,
+    ringFreq:[400,320], ringGap:0.4, ringBeeps:5
+  },
+  {
+    id:5, name:"الاستثمار الذهبي", short:"الذهبي", color:"#16a085",
+    strategy:"strategist", strategyName:"استراتيجي",
+    startMoney:500000, aggression:0.9,
+    preferredAreas:["الحي الراقي"],
+    buyChance:0.24, buildChance:0.34, rentChance:0.42, sellChance:0.06, marketBuyChance:0.18,
+    ringFreq:[250,310,370], ringGap:0.65, ringBeeps:3
+  }
+];
+
+/* ============ STATE ============ */
+function freshGame(){
+  return {
+    money:500000,day:1,lands:[],owned:[],
+    debt:0,loanDays:0,loanPayment:0,
+    office:false,staff:0,level:1,
+    totalRent:0,totalSales:0,totalSpent:0,totalTax:0,
+    competitors: COMP_TEMPLATES.map(t=>({
+      id:t.id, name:t.name, short:t.short, color:t.color,
+      strategy:t.strategy, strategyName:t.strategyName,
+      money:t.startMoney, aggression:t.aggression,
+      preferredAreas:[...t.preferredAreas],
+      buyChance:t.buyChance, buildChance:t.buildChance,
+      rentChance:t.rentChance, sellChance:t.sellChance,
+      marketBuyChance:t.marketBuyChance,
+      ringFreq:t.ringFreq, ringGap:t.ringGap, ringBeeps:t.ringBeeps,
+      debt:0, loanPayment:0,
+      playerLoans:[], owesOther:[],
+      feed:[]
+    })),
+    companyName:"شركة المستثمر العقاري",
+    nextId:100,event:"السوق مستقر",
+    wealthHistory:[],achievements:[],
+    lastReportDay:0,
+    saveSlot:0,timerPaused:false,
+    timeSpeed:1,
+    activeEvents:[],
+    areaDemand:{"الضواحي":1.0,"وسط المدينة":1.0,"الحي الراقي":1.0},
+    playerBuysToday:0,
+    pendingNews:null
+  };
+}
+
+let game=freshGame();
+let tab="market";
+let selectedLot=null;
+let pendingCall=null;
+let negotiateRounds=0;
+let ringAudioCtx=null;
+let dayTimer=null;
+let lastDayTimestamp=Date.now();
+let pausedAt=0;
+let weeklyReportOpen=false;
+
+function cash(n){return Math.round(n).toLocaleString("en-US")+" د.ت";}
+function pct(n){return (n>=0?"+":"")+Math.round(n*1000)/10+"%";}
+function save(){localStorage.setItem(SLOT_KEY(game.saveSlot),JSON.stringify(game));}
+
+function notify(s){
+  const m=document.getElementById("message");
+  m.textContent=s;m.style.display="block";
+  clearTimeout(window.notice);
+  window.notice=setTimeout(()=>m.style.display="none",3200);
+}
+
+function getDayDuration(){ return BASE_DAY_MS / (game.timeSpeed||1); }
+
+function setSpeed(s){
+  game.timeSpeed=s;
+  document.querySelectorAll(".speed-btn").forEach(b=>b.classList.remove("active"));
+  document.getElementById("spd"+s).classList.add("active");
+  document.getElementById("daySecTxt").textContent=Math.round(30/s);
+  lastDayTimestamp=Date.now();
+  notify("السرعة: x"+s);
+  save();
+}
+
+/* ============ AREA DEMAND ENGINE ============ */
+function recalcAreaDemand(){
+  const areas=["الضواحي","وسط المدينة","الحي الراقي"];
+  const newDemand={};
+  areas.forEach(area=>{
+    let demand=1.0;
+    game.activeEvents.forEach(ev=>{
+      if(ev.areas.includes(area)) demand *= ev.impact;
+    });
+    const areaLands=game.lands.filter(l=>l.area===area);
+    const totalBuilt=areaLands.filter(l=>l.owned||l.competitorId||l.marketProperty).length;
+    const builtRatio=totalBuilt/Math.max(1,areaLands.length);
+    if(builtRatio>0.55){
+      demand *= (1-(builtRatio-0.55)*0.55);
+    }
+    demand *= (0.96+Math.random()*0.08);
+    newDemand[area]=Math.max(0.45,Math.min(1.9,demand));
+  });
+  game.areaDemand=newDemand;
+}
+
+function areaTrend(area){
+  const d=game.areaDemand[area]||1.0;
+  if(d>1.12) return {icon:"📈",label:"صعود",cls:"boom"};
+  if(d<0.88) return {icon:"📉",label:"هبوط",cls:"bust"};
+  return {icon:"➡️",label:"مستقر",cls:""};
+}
+
+/* ============ PRICE ENGINE (more realistic) ============ */
+function priceWithSpread(price,isBuy){
+  return isBuy ? Math.round(price*(1+BUY_SPREAD)) : Math.round(price*(1-SELL_SPREAD));
+}
+
+function updateLandPrices(){
+  game.lands.forEach(l=>{
+    const isOwned=l.owned||l.competitorId||l.marketProperty;
+    if(!isOwned && Math.random()>0.35) return; // vacant lands move slower
+    
+    const area=l.area;
+    const demand=game.areaDemand[area]||1.0;
+    const sameBefore=AREA_PATTERN.slice(0,game.lands.indexOf(l)).filter(a=>a===area).length;
+    const basePrice=AREA_BASE_PRICE[area]+sameBefore*AREA_INCREMENT[area];
+    const targetPrice=basePrice*demand;
+    const volatility=AREA_VOLATILITY[area];
+    
+    const momentum=l.momentum||0;
+    const meanReversion=((targetPrice-l.price)/l.price)*0.18;
+    const noise=(Math.random()-0.5)*2*volatility;
+    
+    // Extra shock occasionally
+    const shock = Math.random()<0.08 ? (Math.random()-0.5)*0.06 : 0;
+    
+    const dailyReturn=momentum*0.28+meanReversion+noise+shock;
+    const oldPrice=l.price;
+    
+    l.price=Math.max(4500,Math.round(l.price*(1+dailyReturn)));
+    l.momentum=(l.price-oldPrice)/oldPrice;
+    
+    if(!l.history) l.history=[];
+    l.history.push(l.price);
+    if(l.history.length>8) l.history.shift();
+    l.prevPrice=oldPrice;
+  });
+}
+
+function updateMarketPropertyPrices(){
+  game.lands.forEach(l=>{
+    if(!l.marketProperty) return;
+    const area=l.area;
+    const demand=game.areaDemand[area]||1.0;
+    const volatility=AREA_VOLATILITY[area];
+    
+    l.marketProperty.condition=Math.max(0,(l.marketProperty.condition??100)-(0.6+Math.random()*1.8));
+    if(l.marketProperty.condition<=0){
+      game.event="🏚️ "+l.marketProperty.name+" انهار";
+      l.marketProperty=null;
+      return;
+    }
+    
+    const demandEffect=(demand-1)*0.35;
+    const noise=(Math.random()-0.5)*2*volatility;
+    const conditionEffect=((l.marketProperty.condition??100)-70)/450;
+    const shock = Math.random()<0.07 ? (Math.random()-0.5)*0.05 : 0;
+    
+    const dailyReturn=demandEffect+noise+conditionEffect+shock;
+    const oldPrice=l.marketProperty.price;
+    l.marketProperty.price=Math.max(12000,Math.round(l.marketProperty.price*(1+dailyReturn)));
+    l.marketProperty.prevPrice=oldPrice;
+  });
+}
+
+function updateOwnedPropertyPrices(){
+  game.owned.forEach(p=>{
+    if(p.buildingDays>0) return;
+    const area=p.area||"وسط المدينة";
+    const demand=game.areaDemand[area]||1.0;
+    const volatility=AREA_VOLATILITY[area]||0.04;
+    
+    p.condition=Math.max(0,(p.condition??100)-(0.9+Math.random()*2.0));
+    
+    const demandEffect=(demand-1)*0.30;
+    const noise=(Math.random()-0.5)*2*volatility;
+    const conditionEffect=((p.condition??100)-70)/450;
+    const shock = Math.random()<0.06 ? (Math.random()-0.5)*0.045 : 0;
+    
+    const dailyReturn=demandEffect+noise+conditionEffect+shock;
+    const oldPrice=p.price;
+    p.price=Math.max(9000,Math.round(p.price*(1+dailyReturn)));
+    p.prevPrice=oldPrice;
+    
+    if(p.rented){
+      const penalty=getRentPenalty();
+      const rentChange=(demand-1)*0.18+(Math.random()-0.5)*0.10-penalty*0.06;
+      p.rent=Math.max(25,Math.round(p.rent*(1+rentChange)));
+    }
+    
+    if(p.rented){
+      const vacancyBase=0.055;
+      const competitorPressure=getTotalCompetitorRentals()>8?0.06:0;
+      const conditionRisk=p.condition<40?0.09:(p.condition<60?0.04:0);
+      if(Math.random()<(vacancyBase+competitorPressure+conditionRisk)){
+        p.rented=false;
+        game.pendingNews="📤 مستأجر غادر "+p.name+" — العقار فارغ الآن!";
+      }
+    }
+  });
+}
+
+/* ============ ECONOMIC EVENTS ============ */
+function tickEvents(){
+  game.activeEvents=game.activeEvents.filter(ev=>{
+    ev.daysLeft--;
+    return ev.daysLeft>0;
+  });
+  
+  if(Math.random()<0.28){
+    const availableEvents=ECONOMIC_EVENTS.filter(e=>!game.activeEvents.some(a=>a.id===e.id));
+    if(availableEvents.length){
+      const ev={...availableEvents[Math.floor(Math.random()*availableEvents.length)]};
+      ev.daysLeft=ev.duration;
+      game.activeEvents.push(ev);
+      const areasTxt=ev.areas.join(" و ");
+      game.pendingNews=`${ev.emoji} ${ev.name} — يؤثر على ${areasTxt}`;
+      if(ev.type==="boom"){
+        notify(`${ev.emoji} ${ev.name}! أسعار ${areasTxt} ترتفع`);
+      }else{
+        notify(`${ev.emoji} ${ev.name}! أسعار ${areasTxt} تنخفض`);
+      }
+    }
+  }
+}
+
+/* ============ COMPETITOR HELPERS ============ */
+function getCompetitor(id){
+  return game.competitors.find(c=>c.id===id);
+}
+
+function getTotalCompetitorRentals(){
+  return game.lands.filter(l=>l.competitorHouse && l.competitorHouse.rented && l.competitorHouse.buildingDays===0).length;
+}
+
+function getRentPenalty(){
+  const c=getTotalCompetitorRentals();
+  if(c<=4) return 0;
+  return Math.min(0.35,(c-4)*0.025);
+}
+
+function addCompAction(comp, text){
+  if(!Array.isArray(comp.feed)) comp.feed=[];
+  comp.feed.unshift({day:game.day,text});
+  if(comp.feed.length>8) comp.feed.pop();
+}
+
+function conditionMultiplier(c){
+  if(c===undefined) c=100;
+  if(c>=80) return 1.0;
+  if(c>=60) return 0.9;
+  if(c>=40) return 0.75;
+  if(c>=20) return 0.55;
+  return 0.35;
+}
+
+/* ============ MULTI COMPETITOR AI ============ */
+function runAllCompetitors(){
+  // Shuffle order so no one always acts first
+  const order=[...game.competitors].sort(()=>Math.random()-0.5);
+  order.forEach(comp=>runOneCompetitor(comp));
+}
+
+function runOneCompetitor(comp){
+  const ag=comp.aggression;
+  
+  // 0. Borrowing logic (bank / other competitors)
+  // Pay existing bank debt interest + principal
+  if(comp.debt>0){
+    const interest=Math.round(comp.debt*0.006);
+    const pay=Math.min(comp.debt, (comp.loanPayment||Math.ceil(comp.debt/25))+interest);
+    if(comp.money>=pay){
+      comp.money-=pay;
+      comp.debt=Math.max(0,comp.debt-(pay-interest));
+      if(comp.debt===0) comp.loanPayment=0;
+    }else{
+      // Partial or default pressure
+      const partial=Math.min(comp.money,pay);
+      comp.money-=partial;
+      comp.debt=Math.max(0,comp.debt-Math.max(0,partial-interest));
+    }
+  }
+  
+  // Process player loans repayment
+  if(Array.isArray(comp.playerLoans) && comp.playerLoans.length){
+    comp.playerLoans=comp.playerLoans.filter(loan=>{
+      loan.daysLeft--;
+      if(loan.daysLeft<=0){
+        if(comp.money>=loan.repay){
+          comp.money-=loan.repay;
+          game.money+=loan.repay;
+          addCompAction(comp,"سدد قرضك "+cash(loan.repay));
+          game.event="💰 "+comp.short+" سدد قرضه لك ("+cash(loan.repay)+")";
+          notify("💰 "+comp.short+" سدد لك "+cash(loan.repay));
+          return false; // remove
+        }else{
+          // Can't fully repay — pay what they can + extend or default partial
+          const paid=Math.min(comp.money, Math.round(loan.repay*0.6));
+          if(paid>0){
+            comp.money-=paid;
+            game.money+=paid;
+            loan.repay-=paid;
+            loan.daysLeft=5; // extra time
+            addCompAction(comp,"سدد جزء من قرضك");
+          }
+          return true;
+        }
+      }
+      return true;
+    });
+  }
+  
+  // Borrow from bank — rare, only when very low cash
+  if(comp.money<18000 && comp.debt<40000 && Math.random()<0.08*ag){
+    const loanAmt=Math.round((12000+Math.random()*25000)/5000)*5000;
+    comp.money+=loanAmt;
+    comp.debt=(comp.debt||0)+loanAmt;
+    comp.loanPayment=Math.ceil(loanAmt/18);
+    addCompAction(comp,"اقترض "+cash(loanAmt)+" من البنك");
+    game.event="🏦 "+comp.short+" اقترض من البنك";
+  }
+  
+  // Borrow from another rich competitor — uncommon
+  if(comp.money<15000 && Math.random()<0.06*ag){
+    const rich=game.competitors.filter(c=>c.id!==comp.id && c.money>100000 && (c.debt||0)<40000);
+    if(rich.length){
+      const lender=rich[Math.floor(Math.random()*rich.length)];
+      const amt=Math.round((8000+Math.random()*18000)/1000)*1000;
+      if(lender.money>=amt){
+        lender.money-=amt;
+        comp.money+=amt;
+        if(!comp.owesOther) comp.owesOther=[];
+        comp.owesOther.push({from:lender.id, amount:Math.round(amt*1.10), days:10});
+        addCompAction(comp,"اقترض "+cash(amt)+" من "+lender.short);
+        addCompAction(lender,"أقرض "+comp.short+" "+cash(amt));
+        game.event="🤝 "+comp.short+" اقترض من "+lender.short;
+      }
+    }
+  }
+  
+  // Repay inter-competitor debts
+  if(Array.isArray(comp.owesOther)){
+    comp.owesOther=comp.owesOther.filter(o=>{
+      o.days--;
+      if(o.days<=0 && comp.money>=o.amount){
+        const lender=getCompetitor(o.from);
+        if(lender){
+          comp.money-=o.amount;
+          lender.money+=o.amount;
+          addCompAction(comp,"سدد دين "+(lender.short));
+        }
+        return false;
+      }
+      return o.days> -5; // allow some delay
+    });
+  }
+  
+  // Count empty lands this competitor already holds
+  const emptyCompLands=game.lands.filter(l=>l.competitorId===comp.id && !l.competitorHouse);
+  const builtCount=game.lands.filter(l=>l.competitorId===comp.id && l.competitorHouse).length;
+  
+  // 1. PRIORITY: Build on owned empty land first (almost always if they have empty land + cash)
+  if(emptyCompLands.length){
+    // High chance to build — especially if they have 2+ empty lands
+    const buildPriority=emptyCompLands.length>=2 ? 0.85 : (0.55+comp.buildChance*0.4);
+    if(Math.random()<buildPriority*Math.min(1.5,ag)){
+      let pool=TYPES;
+      if(comp.strategy==="strategist") pool=TYPES.filter(t=>t.cost>=70000);
+      else if(comp.strategy==="flipper") pool=TYPES.filter(t=>t.cost<=60000);
+      else if(comp.strategy==="landlord") pool=TYPES.filter(t=>t.rent>=200);
+      // Prefer affordable buildings they can actually pay for
+      pool=pool.filter(t=>t.cost<=comp.money);
+      if(!pool.length) pool=TYPES.filter(t=>t.cost<=comp.money);
+      if(pool.length){
+        // Prefer higher rent/cost ratio for cash flow
+        pool.sort((a,b)=>(b.rent/b.cost)-(a.rent/a.cost));
+        const t=pool[Math.floor(Math.random()*Math.min(3,pool.length))];
+        const l=emptyCompLands[Math.floor(Math.random()*emptyCompLands.length)];
+        if(comp.money>=t.cost){
+          comp.money-=t.cost;
+          l.competitorHouse={
+            name:t.name,emoji:t.emoji,price:t.value,rent:t.rent,size:t.size,
+            buildingDays:t.days,rented:false,condition:100,daysSinceBuilt:0
+          };
+          game.event="🏗️ "+comp.short+" يبني "+t.name;
+          addCompAction(comp,"بدأ بناء "+t.name);
+        }
+      }
+    }
+  }
+  
+  // 2. Buy from market (ready buildings = instant income) — preferred over empty land
+  const marketLands=game.lands.filter(l=>l.marketProperty);
+  if(marketLands.length && Math.random()<comp.marketBuyChance*ag){
+    marketLands.sort((a,b)=>{
+      const prefA=comp.preferredAreas.includes(a.area)?1.25:1;
+      const prefB=comp.preferredAreas.includes(b.area)?1.25:1;
+      // Prefer higher rent
+      const rentA=(a.marketProperty.rent||0)*prefA;
+      const rentB=(b.marketProperty.rent||0)*prefB;
+      return rentB-rentA;
+    });
+    const l=marketLands[0];
+    const m=l.marketProperty;
+    if(m && comp.money>=Math.round(m.price*1.10)){
+      const pay=Math.round(m.price*1.10);
+      // Don't buy if it would leave them too poor to operate
+      if(comp.money-pay>=15000){
+        comp.money-=pay;
+        l.marketProperty=null;
+        l.competitorId=comp.id;
+        l.competitorHouse={
+          name:m.name,emoji:m.emoji,price:Math.round(m.price*0.82),
+          rent:m.rent,size:m.size,buildingDays:0,rented:false,
+          condition:m.condition||100,daysSinceBuilt:0
+        };
+        game.event="🏴 "+comp.short+" اشترى "+m.name+" من السوق";
+        addCompAction(comp,"اشترى "+m.name+" من السوق");
+      }
+    }
+  }
+  
+  // 3. Buy empty land ONLY if they have 0-1 empty lands already (don't hoard)
+  const unownedLands=game.lands.filter(l=>!l.owned&&!l.competitorId&&!l.marketProperty);
+  if(unownedLands.length && emptyCompLands.length<=1 && Math.random()<comp.buyChance*ag*0.7){
+    unownedLands.sort((a,b)=>{
+      const prefA=comp.preferredAreas.includes(a.area)?1.3:1;
+      const prefB=comp.preferredAreas.includes(b.area)?1.3:1;
+      const da=(game.areaDemand[a.area]||1)*prefA;
+      const db=(game.areaDemand[b.area]||1)*prefB;
+      return (b.price*db)-(a.price*da);
+    });
+    const l=unownedLands[0];
+    const cost=Math.round(l.price*0.75);
+    // Keep reserve for building
+    if(comp.money>=cost+25000){
+      comp.money-=cost;
+      l.competitorId=comp.id;
+      game.event="🏴 "+comp.short+" اشترى أرضاً في "+l.area;
+      addCompAction(comp,"اشترى أرضاً في "+l.area);
+    }
+  }
+  
+  // 4. Progress buildings + rent + sell
+  game.lands.forEach(l=>{
+    if(l.competitorId!==comp.id || !l.competitorHouse) return;
+    const h=l.competitorHouse;
+    
+    if(h.buildingDays>0){
+      h.buildingDays--;
+      if(h.buildingDays===0){
+        game.event="🏗️ "+comp.short+" أكمل "+h.name;
+        addCompAction(comp,"أكمل "+h.name);
+      }
+      return;
+    }
+    
+    h.daysSinceBuilt=(h.daysSinceBuilt||0)+1;
+    h.condition=Math.max(0,(h.condition??100)-(0.7+Math.random()*1.6));
+    
+    // Rent quickly after building completes (high priority for cash flow)
+    if(!h.rented && h.condition>20){
+      const rentBoost=(h.daysSinceBuilt<=3)?1.4:1.0; // faster rent in first days
+      if(Math.random()<comp.rentChance*ag*rentBoost){
+        h.rented=true;
+        if(comp.strategy==="landlord") h.rent=Math.round(h.rent*0.92);
+        game.event="🏴 "+comp.short+" أجّر "+h.name;
+        addCompAction(comp,"أجّر "+h.name);
+      }
+    }
+    
+    if(h.rented){
+      const condMult=conditionMultiplier(h.condition);
+      // Landlord collects more efficiently
+      const mult=comp.strategy==="landlord"?1.35:1.25;
+      comp.money+=Math.round(h.rent*condMult*mult);
+    }
+    
+    // Sell (especially flippers)
+    const sellProb=comp.strategy==="flipper"?0.18:comp.sellChance;
+    if(!h.rented && h.condition>15 && Math.random()<sellProb*ag){
+      l.marketProperty={
+        id:game.nextId++,name:h.name,emoji:h.emoji,
+        price:Math.round(h.price*(0.95+Math.random()*0.18)),
+        rent:h.rent,size:h.size,condition:h.condition,seller:"comp",sellerId:comp.id
+      };
+      l.competitorHouse=null;
+      l.competitorId=null;
+      game.event="🏴 "+comp.short+" عرض "+h.name+" في السوق";
+      addCompAction(comp,"عرض "+h.name+" للبيع");
+    }
+    
+    if(h.condition<=0){
+      l.competitorHouse=null;
+      game.event="🏚️ مبنى "+comp.short+" انهار";
+      addCompAction(comp,"انهار مبناه");
+    }
+  });
+  
+  // 5. Passive income / small deals
+  if(Math.random()<0.40){
+    const bonus=comp.strategy==="flipper"?Math.round(800+Math.random()*6000):Math.round(400+Math.random()*3500);
+    comp.money+=bonus;
+  }
+  
+  // 6. Aggression adjustment based on relative strength
+  const scores=getScores();
+  const myScore=getCompetitorScore(comp);
+  if(scores.player > myScore*1.4){
+    comp.aggression=Math.min(2.2,comp.aggression+0.08);
+  }else if(scores.player < myScore*0.6){
+    comp.aggression=Math.max(0.55,comp.aggression-0.04);
+  }
+}
+
+/* ============ HELPERS ============ */
+function marketCount(){return game.lands.filter(l=>l.marketProperty).length}
+function marketPressure(){
+  const c=marketCount();
+  if(c<=5) return 1.0;
+  return Math.max(0.32,1-(c-5)*0.055);
+}
+function getUnusedLands(){
+  return game.lands.filter(l=>l.owned&&!l.building&&!game.owned.some(p=>p.lotId===l.id));
+}
+function getTaxBracket(count){
+  for(const b of TAX_BRACKETS){if(count>=b.min&&count<=b.max) return b}
+  return TAX_BRACKETS[TAX_BRACKETS.length-1];
+}
+function calcUnusedLandTax(){
+  const unused=getUnusedLands();
+  const bracket=getTaxBracket(unused.length);
+  const totalValue=unused.reduce((s,l)=>s+l.price,0);
+  const tax=Math.round(totalValue*bracket.rate);
+  return {count:unused.length,totalValue,rate:bracket.rate,rateLabel:bracket.label,tax,lands:unused};
+}
+function calcWealth(){
+  const props=game.owned.reduce((s,p)=>s+p.price*conditionMultiplier(p.condition),0);
+  const emptyLands=game.lands.filter(l=>l.owned&&!game.owned.some(p=>p.lotId===l.id)).reduce((s,l)=>s+l.price,0);
+  return game.money+props+emptyLands-game.debt;
+}
+function getLandOf(p){if(p.lotId===null)return null;return game.lands.find(x=>x.id===p.lotId)}
+function propTotalValue(p){
+  let total=p.price*conditionMultiplier(p.condition);
+  const l=getLandOf(p);
+  if(l&&l.owned) total+=l.price;
+  return total;
+}
+function getMarketProperties(){
+  return game.lands.filter(l=>l.marketProperty).map(l=>({...l.marketProperty,landId:l.id,landPrice:l.price,area:l.area}));
+}
+function isBoom(){return game.event.includes("ازدهار")||game.event.includes("توسع")}
+function isRecession(){return game.event.includes("ركود")}
+function checkAchievements(){
+  ACHIEVEMENTS.forEach(a=>{
+    if(game.achievements.includes(a.id))return;
+    try{if(a.check(game)){
+      game.achievements.push(a.id);
+      setTimeout(()=>notify("🏆 إنجاز: "+a.emoji+" "+a.name),600);
+    }}catch(e){}
+  });
+}
+
+function getCompetitorScore(comp){
+  const props=game.lands.filter(l=>l.competitorId===comp.id && l.competitorHouse)
+    .reduce((s,l)=>s+l.competitorHouse.price*conditionMultiplier(l.competitorHouse.condition||100),0);
+  const lands=game.lands.filter(l=>l.competitorId===comp.id && !l.competitorHouse)
+    .reduce((s,l)=>s+l.price,0);
+  return comp.money+props+lands-(comp.debt||0);
+}
+
+function getScores(){
+  const playerProps=game.owned.reduce((s,p)=>s+p.price*conditionMultiplier(p.condition),0);
+  const playerLands=game.lands.filter(l=>l.owned&&!game.owned.some(p=>p.lotId===l.id)).reduce((s,l)=>s+l.price,0);
+  const playerTotal=game.money+playerProps+playerLands;
+  
+  const comps=game.competitors.map(c=>({id:c.id,name:c.short,score:getCompetitorScore(c),color:c.color}));
+  const totalComp=comps.reduce((s,c)=>s+c.score,0);
+  
+  return {player:playerTotal, comps, totalComp};
+}
+
+function getShare(){
+  const s=getScores();
+  const total=(s.player+s.totalComp)||1;
+  return {
+    playerPct:Math.round(s.player/total*100),
+    comps:s.comps.map(c=>({...c,pct:Math.round(c.score/total*100)}))
+  };
+}
+
+function getPlayerRank(){
+  const s=getScores();
+  const all=[{id:0,score:s.player},...s.comps.map(c=>({id:c.id,score:c.score}))];
+  all.sort((a,b)=>b.score-a.score);
+  return all.findIndex(x=>x.id===0)+1;
+}
+
+function sparklineHTML(history){
+  if(!history||history.length<2) return "";
+  const min=Math.min(...history),max=Math.max(...history);
+  const range=max-min||1;
+  const bars=history.map((v,i)=>{
+    const pct=((v-min)/range)*100;
+    const prev=i>0?history[i-1]:v;
+    const cls=v>prev?"up":(v<prev?"down":"");
+    return `<div class="sparkline-bar ${cls}" style="height:${Math.max(15,pct)}%"></div>`;
+  }).join("");
+  return `<span class="sparkline">${bars}</span>`;
+}
+
+function trendHTML(current,prev){
+  if(!prev||prev===current) return "";
+  const pctChange=((current-prev)/prev)*100;
+  const cls=pctChange>0?"pc-up":"pc-down";
+  return `<span class="price-change ${cls}">${pctChange>0?"▲":"▼"} ${Math.abs(pctChange).toFixed(1)}%</span>`;
+}
+
+/* ============ RINGTONE ============ */
+function playRingtone(compOrNull){
+  try{
+    if(!ringAudioCtx) ringAudioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    const ac=ringAudioCtx;
+    if(ac.state==='suspended') ac.resume();
+    const t0=ac.currentTime;
+    const beep=(start,freq,dur,vol)=>{
+      const osc=ac.createOscillator(),gain=ac.createGain();
+      osc.type='sine';osc.frequency.value=freq;
+      gain.gain.setValueAtTime(0,start);
+      gain.gain.linearRampToValueAtTime(vol,start+0.02);
+      gain.gain.setValueAtTime(vol,start+dur-0.02);
+      gain.gain.linearRampToValueAtTime(0,start+dur);
+      osc.connect(gain);gain.connect(ac.destination);
+      osc.start(start);osc.stop(start+dur);
+    };
+    // Unique ringtone per competitor
+    if(compOrNull && typeof compOrNull==="object"){
+      const freqs=compOrNull.ringFreq||[320,290];
+      const gap=compOrNull.ringGap||0.6;
+      const beeps=compOrNull.ringBeeps||3;
+      for(let i=0;i<beeps;i++){
+        const t=t0+i*gap;
+        freqs.forEach((f,idx)=>beep(t+idx*0.04,f,0.32,0.085));
+      }
+      if(navigator.vibrate){
+        try{
+          const pattern=[];
+          for(let i=0;i<beeps;i++){pattern.push(280,90);}
+          navigator.vibrate(pattern);
+        }catch(e){}
+      }
+    }else{
+      // Normal buyer/seller ringtone
+      for(let i=0;i<3;i++){const t=t0+i*0.8;beep(t,440,0.5,0.07);beep(t,480,0.5,0.07);}
+      if(navigator.vibrate){try{navigator.vibrate([250,120,250,120,250]);}catch(e){}}
+    }
+  }catch(e){}
+}
+
+/* ============ LOAD ============ */
+function load(){
+  let d=null;
+  try{d=JSON.parse(localStorage.getItem(SLOT_KEY(game.saveSlot))||"null");}catch(e){}
+  if(!d || !Number.isFinite(d.money) || !Array.isArray(d.owned) || !Array.isArray(d.lands)) return;
+  game={...freshGame(),...d};
+  
+  // Migrate old single-competitor saves if needed
+  if(!Array.isArray(game.competitors) || game.competitors.length<5){
+    game.competitors=freshGame().competitors;
+  }else{
+    // Ensure new fields exist on competitors
+    game.competitors.forEach((c,i)=>{
+      const tpl=COMP_TEMPLATES[i]||COMP_TEMPLATES[0];
+      if(c.debt===undefined) c.debt=0;
+      if(c.loanPayment===undefined) c.loanPayment=0;
+      if(!c.ringFreq) c.ringFreq=tpl.ringFreq;
+      if(!c.ringGap) c.ringGap=tpl.ringGap;
+      if(!c.ringBeeps) c.ringBeeps=tpl.ringBeeps;
+      if(!Array.isArray(c.playerLoans)) c.playerLoans=[];
+      if(!Array.isArray(c.owesOther)) c.owesOther=[];
+    });
+  }
+  
+  game.owned.forEach(p=>{
+    if(p.buildingDays===undefined)p.buildingDays=0;
+    if(p.level===undefined)p.level=0;
+    if(p.condition===undefined)p.condition=100;
+    if(p.momentum===undefined)p.momentum=0;
+  });
+  game.lands.forEach(l=>{
+    if(l.building===undefined)l.building=false;
+    if(l.competitorId===undefined)l.competitorId=null;
+    if(l.competitorHouse===undefined)l.competitorHouse=null;
+    if(l.marketProperty===undefined)l.marketProperty=null;
+    if(l.momentum===undefined)l.momentum=0;
+    if(!Array.isArray(l.history))l.history=[];
+    if(l.marketProperty && l.marketProperty.condition===undefined)l.marketProperty.condition=100;
+    if(l.competitorHouse && l.competitorHouse.condition===undefined)l.competitorHouse.condition=100;
+    // migrate old competitorOwned
+    if(l.competitorOwned && !l.competitorId){
+      l.competitorId=1;
+      delete l.competitorOwned;
+    }
+  });
+  if(!Array.isArray(game.wealthHistory))game.wealthHistory=[];
+  if(!Array.isArray(game.achievements))game.achievements=[];
+  if(!Array.isArray(game.activeEvents))game.activeEvents=[];
+  if(!game.areaDemand)game.areaDemand={"الضواحي":1.0,"وسط المدينة":1.0,"الحي الراقي":1.0};
+  if(game.timeSpeed===undefined)game.timeSpeed=1;
+  if(game.lastReportDay===undefined)game.lastReportDay=0;
+  if(game.saveSlot===undefined)game.saveSlot=0;
+  if(game.timerPaused===undefined)game.timerPaused=false;
+  if(game.totalTax===undefined)game.totalTax=0;
+}
+
+/* ============ CREATE LOTS ============ */
+function createLots(){
+  if(game.lands.length>=TOTAL_LANDS) return;
+  const start=game.lands.length;
+  let maxId=start>0?Math.max(...game.lands.map(l=>l.id)):0;
+  let nextId=maxId+1;
+  for(let i=start;i<TOTAL_LANDS;i++){
+    const area=AREA_PATTERN[i];
+    const base=AREA_BASE_PRICE[area];
+    const inc=AREA_INCREMENT[area];
+    const sameBefore=AREA_PATTERN.slice(0,i).filter(a=>a===area).length;
+    const basePrice=base+sameBefore*inc;
+    const startPrice=Math.round(basePrice*(0.88+Math.random()*0.24));
+    game.lands.push({
+      id:nextId++,area,price:startPrice,
+      momentum:0,history:[startPrice],
+      owned:false,building:false,competitorId:null,
+      competitorHouse:null,marketProperty:null
+    });
+  }
+}
+
+/* ============ TIMER ============ */
+function startDayTimer(){
+  if(dayTimer) clearInterval(dayTimer);
+  lastDayTimestamp=Date.now();
+  pausedAt=game.timerPaused?Date.now():0;
+  dayTimer=setInterval(tickTimer,200);
+  updateTimerDisplay();
+}
+function tickTimer(){
+  if(game.timerPaused||pendingCall||weeklyReportOpen){
+    if(!pausedAt) pausedAt=Date.now();
+    updateTimerDisplay();
+    return;
+  }
+  if(pausedAt){
+    lastDayTimestamp+=Date.now()-pausedAt;
+    pausedAt=0;
+  }
+  const elapsed=Date.now()-lastDayTimestamp;
+  const dur=getDayDuration();
+  if(elapsed>=dur){
+    lastDayTimestamp=Date.now();
+    nextDay();
+  }
+  updateTimerDisplay();
+}
+function updateTimerDisplay(){
+  const dateEl=document.getElementById("date");
+  const countdownEl=document.getElementById("dayCountdown");
+  const fill=document.getElementById("dayProgressFill");
+  const statusEl=document.getElementById("timeStatus");
+  const pauseBtn=document.getElementById("pauseBtn");
+  let state="running";
+  if(game.timerPaused) state="paused";
+  else if(pendingCall) state="ringing";
+  else if(weeklyReportOpen) state="paused";
+  if(dateEl){
+    const icon=state==="paused"?"⏸️":(state==="ringing"?"📞":"⏱️");
+    dateEl.innerHTML=`اليوم <b style="color:#fff">${game.day}</b> ${icon}`;
+  }
+  const dur=getDayDuration();
+  if(state==="running"){
+    const elapsed=Date.now()-lastDayTimestamp;
+    const secondsLeft=Math.max(0,Math.ceil((dur-elapsed)/1000));
+    if(countdownEl) countdownEl.innerHTML=`⏱️ <b style="color:#fff">${secondsLeft}ث</b>`;
+    if(fill){fill.className="day-progress-fill";const pct=Math.max(0,Math.min(100,(elapsed/dur)*100));fill.style.width=pct+"%"}
+    if(statusEl) statusEl.innerHTML=`⏱️ الزمن يعمل — <b>${secondsLeft} ثانية</b> (x${game.timeSpeed})`;
+  }else if(state==="paused"){
+    if(countdownEl) countdownEl.innerHTML=`⏸️ متوقف`;
+    if(fill) fill.className="day-progress-fill paused";
+    if(statusEl) statusEl.innerHTML=`⏸️ <b>الزمن متوقف</b>`;
+  }else{
+    if(countdownEl) countdownEl.innerHTML=`📞 مكالمة`;
+    if(fill) fill.className="day-progress-fill ringing";
+    if(statusEl) statusEl.innerHTML=`📞 <b>مكالمة واردة</b>`;
+  }
+  if(pauseBtn){
+    if(state==="paused"){
+      pauseBtn.textContent="▶️ استئناف";
+      pauseBtn.className="pausebtn paused";
+    }else{
+      pauseBtn.textContent="⏸️ إيقاف الزمن";
+      pauseBtn.className="pausebtn";
+    }
+  }
+}
+function togglePause(){
+  game.timerPaused=!game.timerPaused;
+  if(game.timerPaused){pausedAt=Date.now();notify("⏸️ الزمن متوقف")}
+  else{if(pausedAt){lastDayTimestamp+=Date.now()-pausedAt;pausedAt=0}notify("▶️ الزمن يعمل")}
+  save();updateTimerDisplay();
+}
+function manualNextDay(){
+  if(pendingCall){notify("أنهِ المكالمة أولاً");return}
+  lastDayTimestamp=Date.now();
+  nextDay();
+}
+
+/* ============ UPDATE UI ============ */
+function update(){
+  document.getElementById("money").innerHTML=cash(game.money)+` <span class="trend" id="moneyTrend"></span>`;
+  document.getElementById("owned").textContent=game.owned.length;
+  document.getElementById("lands").textContent=game.lands.filter(l=>l.owned&&!l.building&&!game.owned.some(p=>p.lotId===l.id)).length;
+  const penalty=getRentPenalty();
+  const income=game.owned.reduce((s,p)=>{
+    if(!p.rented||p.buildingDays>0) return s;
+    return s+p.rent*conditionMultiplier(p.condition)*(1+game.staff*.02)*(1-penalty);
+  },0);
+  document.getElementById("income").textContent=cash(income);
+  document.getElementById("penaltyTag").textContent=penalty>0?`(-${Math.round(penalty*100)}%)`:"";
+  document.getElementById("wealth").textContent=cash(calcWealth());
+  document.getElementById("debt").textContent=cash(game.debt);
+  document.getElementById("level").textContent=game.level;
+  const ev=document.getElementById("eventLine");
+  if(ev)ev.textContent="📰 "+game.event;
+  
+  /* Multi competition banner */
+  const share=getShare();
+  const rank=getPlayerRank();
+  document.getElementById("playerRankTxt").textContent="ترتيبك: #"+rank;
+  const rowsEl=document.getElementById("compRows");
+  if(rowsEl){
+    const all=[{id:0,name:"أنت",pct:share.playerPct,color:"#176b4b",money:game.money,isPlayer:true},
+               ...share.comps.map(c=>({id:c.id,name:c.name,pct:c.pct,color:c.color,money:getCompetitor(c.id)?.money||0}))];
+    all.sort((a,b)=>b.pct-a.pct);
+    rowsEl.innerHTML=all.map(r=>`
+      <div class="comp-row ${r.isPlayer?'player-row':''}">
+        <div class="comp-dot" style="background:${r.color}"></div>
+        <div class="comp-name">${r.isPlayer?'🏆 ':''}${r.name}</div>
+        <div class="comp-share-mini"><div class="comp-share-fill" style="width:${r.pct}%;background:${r.color}"></div></div>
+        <div class="comp-money">${r.pct}% • ${cash(r.money)}</div>
+      </div>
+    `).join("");
+  }
+  
+  /* Events banner */
+  const eventsBanner=document.getElementById("eventsBanner");
+  if(eventsBanner){
+    if(game.activeEvents.length){
+      eventsBanner.innerHTML=game.activeEvents.map(ev=>`
+        <div class="event-card ${ev.type}">
+          <div class="ev-emoji">${ev.emoji}</div>
+          <div class="ev-body">
+            <div class="ev-title">${ev.name}</div>
+            <div class="ev-desc">${ev.desc||""} • ${ev.areas.join(", ")}</div>
+          </div>
+          <div class="ev-days">${ev.daysLeft}ي</div>
+        </div>
+      `).join("");
+    }else{
+      eventsBanner.innerHTML="";
+    }
+  }
+  
+  /* Area demand grid */
+  const areaGrid=document.getElementById("areaGrid");
+  if(areaGrid){
+    const areas=["الضواحي","وسط المدينة","الحي الراقي"];
+    areaGrid.innerHTML=areas.map(area=>{
+      const d=game.areaDemand[area]||1.0;
+      const trend=areaTrend(area);
+      const cls=trend.cls;
+      const color=d>1.12?"#176b4b":(d<0.88?"#a12b2b":"#63746a");
+      return `<div class="area-card ${cls}">
+        <div class="an">${area}</div>
+        <div class="av" style="color:${color}">${trend.icon} ${Math.round(d*100)}%</div>
+      </div>`;
+    }).join("");
+  }
+  
+  /* Tax banner */
+  const taxInfo=calcUnusedLandTax();
+  const banner=document.getElementById("taxBanner");
+  if(banner){
+    if(taxInfo.tax>0){
+      banner.style.display="flex";
+      banner.className="tax-banner"+(taxInfo.count>=9?" danger":"");
+      document.getElementById("taxTitle").textContent=taxInfo.count>=9?"⚠️ ضريبة مرتفعة!":"📋 ضريبة الأراضي غير المستغلة";
+      document.getElementById("taxDetail").innerHTML=`${taxInfo.count} أرض × ${taxInfo.rateLabel} = <b>${cash(taxInfo.tax)}</b> يومياً`;
+      document.getElementById("taxAmount").textContent=cash(taxInfo.tax)+"/يوم";
+    }else{
+      banner.style.display="none";
+    }
+  }
+  
+  const s=document.getElementById("sentiment");
+  if(s){
+    const mc=marketCount();
+    if(mc>=8){s.className="sentiment crash";s.textContent="🚨 إغراق السوق! "+mc+" عقارات"}
+    else if(mc>=5){s.className="sentiment recession";s.textContent="⚠️ معروض كثير ("+mc+")"}
+    else if(isBoom()){s.className="sentiment boom";s.textContent="📈 ازدهار عام"}
+    else if(isRecession()){s.className="sentiment recession";s.textContent="📉 ركود عام"}
+    else{s.className="sentiment stable";s.textContent="📊 السوق مستقر ("+mc+" معروض)"}
+  }
+  
+  // speed buttons
+  document.querySelectorAll(".speed-btn").forEach(b=>b.classList.remove("active"));
+  const spdBtn=document.getElementById("spd"+(game.timeSpeed||1));
+  if(spdBtn) spdBtn.classList.add("active");
+  const daySec=document.getElementById("daySecTxt");
+  if(daySec) daySec.textContent=Math.round(30/(game.timeSpeed||1));
+  
+  renderMap();
+  renderItems();
+  checkAchievements();
+  updateTimerDisplay();
+  save();
+}
+
+/* ============ MAP ============ */
+function renderMap(){
+  const el=document.getElementById("map");
+  el.innerHTML="";
+  for(let r=0;r<11;r++){
+    for(let c=0;c<11;c++){
+      if(r%2===1&&c%2===1){const s=document.createElement("div");s.className="street cross";el.appendChild(s);continue;}
+      if(r%2===1){const s=document.createElement("div");s.className="street horizontal";el.appendChild(s);continue;}
+      if(c%2===1){const s=document.createElement("div");s.className="street vertical";el.appendChild(s);continue;}
+      const index=(r/2)*6+(c/2);
+      const l=game.lands[index];
+      if(!l)continue;
+      el.appendChild(makeLotEl(l));
+    }
+  }
+}
+
+function makeLotEl(lot){
+  const d=document.createElement("button");
+  const p=game.owned.find(x=>x.lotId===lot.id);
+  if(lot.marketProperty){
+    d.className="lot market";
+    const mp=lot.marketProperty;
+    const condBadge=mp.condition!==undefined?renderCondBadge(mp.condition):"";
+    d.innerHTML=renderBuildingHTML(mp)+
+      `<div class="for-sale"><div class="sign-board teal">بسوق</div><div class="sign-post"></div></div>`+
+      condBadge+`<div class="lot-label market-label">بسوق</div>`;
+  }else if(lot.competitorId && lot.competitorHouse){
+    d.className="lot competitor";
+    const h=lot.competitorHouse;
+    const comp=getCompetitor(lot.competitorId);
+    const color=comp?comp.color:"#a12b2b";
+    const rentedBadge=h.rented&&h.buildingDays===0?`<div class="rented-badge comp">🔑</div>`:"";
+    const condBadge=h.buildingDays===0?renderCondBadge(h.condition):"";
+    d.innerHTML=`<div class="comp-flag"><span style="display:none"></span></div>`+
+      `<style>.lot[data-cid="${lot.competitorId}"] .comp-flag::before{background:${color}!important;border-color:${color}!important}</style>`+
+      rentedBadge+renderBuildingHTML(h)+condBadge+
+      `<div class="lot-label comp-label" style="background:${color}cc">${comp?comp.short:"🏴"}</div>`;
+    d.dataset.cid=lot.competitorId;
+  }else if(lot.competitorId){
+    d.className="lot competitor";
+    const comp=getCompetitor(lot.competitorId);
+    const color=comp?comp.color:"#a12b2b";
+    d.innerHTML=`<div class="comp-flag"></div>
+      <div class="lot-label comp-label" style="background:${color}cc">${comp?comp.short:"🏴"}</div>`;
+  }else if(!lot.owned){
+    d.className="lot vacant";
+    d.innerHTML=`
+      <div class="tree t1"></div><div class="tree t2"></div>
+      <div class="for-sale"><div class="sign-board">للبيع</div><div class="sign-post"></div></div>
+      <div class="lot-label">${lot.area}</div>`;
+  }else if(lot.building){
+    d.className="lot under-construction";
+    d.innerHTML=`
+      <div class="crane"><div class="crane-base"></div><div class="crane-arm"></div><div class="crane-hook"></div></div>
+      <div class="scaffold"><div class="brick"></div><div class="brick"></div><div class="brick"></div></div>
+      <div class="lot-label">قيد البناء</div>`;
+  }else if(p){
+    d.className="lot built";
+    const rentedBadge=p.rented&&p.buildingDays===0?`<div class="rented-badge">🔑</div>`:"";
+    const condBadge=p.buildingDays===0?renderCondBadge(p.condition):"";
+    const stars=(p.level||0)>0?`<div class="stars">${"⭐".repeat(p.level)}</div>`:"";
+    d.innerHTML=stars+rentedBadge+renderBuildingHTML(p)+condBadge+`<div class="lot-label">${p.name}</div>`;
+  }else{
+    const taxInfo=calcUnusedLandTax();
+    const isTaxed=taxInfo.tax>0;
+    d.className="lot owned-vacant"+(isTaxed?" taxed":"");
+    const taxBadge=isTaxed?`<div class="tax-badge">📋</div>`:"";
+    const label=isTaxed?"📋 أرضك":"أرضك";
+    const labelClass=isTaxed?"lot-label tax-label":"lot-label";
+    d.innerHTML=`<div class="tree t1"></div><div class="tree t2"></div>${taxBadge}<div class="${labelClass}">${label}</div>`;
+  }
+  d.onclick=()=>lotAction(lot.id);
+  return d;
+}
+
+function renderCondBadge(c){
+  if(c===undefined) return "";
+  const pct=Math.round(c);
+  let cls="cond-good";
+  if(pct<40) cls="cond-bad";
+  else if(pct<70) cls="cond-warn";
+  return `<div class="cond-badge ${cls}">${pct}%</div>`;
+}
+
+function renderBuildingHTML(p){
+  const n=p.name;
+  if(n==="منزل صغير")return `<div class="bld bld-house"><div class="bld-roof"></div><div class="bld-body"><span class="bld-win"></span><span class="bld-door"></span><span class="bld-win"></span></div></div>`;
+  if(n==="منزل عائلي")return `<div class="bld bld-house bld-family"><div class="bld-roof"></div><div class="bld-body"><span class="bld-win"></span><span class="bld-win"></span><span class="bld-door"></span><span class="bld-win"></span><span class="bld-win"></span></div></div>`;
+  if(n==="شقة عصرية"||n==="شقة وسط المدينة")return `<div class="bld bld-apartment"><div class="bld-body"><span class="bld-win"></span><span class="bld-win"></span><span class="bld-win"></span><span class="bld-win"></span><span class="bld-win"></span><span class="bld-win"></span></div></div>`;
+  if(n==="فيلا فاخرة")return `<div class="bld bld-villa"><div class="bld-roof"></div><div class="bld-body"><span class="bld-win"></span><span class="bld-door"></span><span class="bld-win"></span></div></div>`;
+  if(n==="متجر تجاري")return `<div class="bld bld-shop"><div class="bld-awning"></div><div class="bld-body"><span class="bld-win"></span><span class="bld-door"></span><span class="bld-win"></span></div></div>`;
+  if(n==="مكتب تجاري")return `<div class="bld bld-office"><div class="bld-body">${'<span class="bld-win"></span>'.repeat(12)}</div></div>`;
+  if(n==="فندق صغير")return `<div class="bld bld-hotel"><div class="bld-body">${'<span class="bld-win"></span>'.repeat(9)}</div></div>`;
+  if(n==="مستودع")return `<div class="bld bld-warehouse"><div class="bld-body"><span class="bld-door"></span></div></div>`;
+  return `<div class="bld bld-house"><div class="bld-roof"></div><div class="bld-body"><span class="bld-win"></span><span class="bld-door"></span><span class="bld-win"></span></div></div>`;
+}
+
+/* ============ INTERACTIONS ============ */
+function lotAction(id){
+  const l=game.lands.find(x=>x.id===id);
+  if(!l)return;
+  if(l.marketProperty){
+    const buyPrice=priceWithSpread(l.marketProperty.price,true);
+    if(confirm(`${l.marketProperty.name} في ${l.area}\n\nالسعر المعروض: ${cash(l.marketProperty.price)}\n+ عمولة 5%: ${cash(buyPrice)}\n\nشراء؟`)){
+      buyMarketProperty(l.marketProperty.id);
+    }
+    return;
+  }
+  if(l.competitorId){buyFromCompetitor(id);return}
+  if(!l.owned){
+    const buyPrice=priceWithSpread(l.price,true);
+    if(confirm(`أرض في ${l.area}\n\nالسعر: ${cash(l.price)}\n+ عمولة: ${cash(buyPrice)}\n\nشراء؟`))buyLand(id);
+    return;
+  }
+  if(l.building){notify("الأرض قيد البناء");return}
+  if(game.owned.some(p=>p.lotId===id)){notify("مبنية بالفعل");return}
+  const taxInfo=calcUnusedLandTax();
+  if(taxInfo.tax>0){
+    if(!confirm("⚠️ هذه الأرض عليها ضريبة يومية!\n\nهل تريد البناء عليها؟"))return;
+  }
+  selectedLot=id;showTab("build");notify("اختر المبنى");
+}
+
+function buyLand(id){
+  const l=game.lands.find(x=>x.id===id);
+  if(!l||l.owned||l.competitorId||l.marketProperty)return;
+  const buyPrice=priceWithSpread(l.price,true);
+  if(game.money<buyPrice){notify("تحتاج "+cash(buyPrice)+" (السعر + عمولة)");return}
+  
+  // Bid war chance with any competitor that has cash
+  const richComps=game.competitors.filter(c=>c.money>=buyPrice*1.15);
+  if(Math.random()<0.18 && richComps.length){
+    const rival=richComps[Math.floor(Math.random()*richComps.length)];
+    const counterPrice=Math.round(buyPrice*1.12);
+    if(confirm(`🏴 ${rival.short} زايد!\n\nالسعر الأصلي: ${cash(buyPrice)}\nالمزايدة: ${cash(counterPrice)}\n\nهل تريد المزايدة؟`)){
+      if(game.money<counterPrice){
+        notify("لا يكفي للمزايدة");
+        rival.money-=Math.round(l.price*0.85);
+        l.competitorId=rival.id;
+        addCompAction(rival,"اشترى أرضاً في "+l.area+" بمزاد");
+        game.event="🏴 "+rival.short+" فاز بمزاد";
+        update();return;
+      }
+      game.money-=counterPrice;game.totalSpent+=counterPrice;
+      l.owned=true;
+      addCompAction(rival,"خسر مزاد "+l.area+" أمامك");
+      notify("🌳 فزت بالمزاد!");
+      game.playerBuysToday++;
+      update();return;
+    }
+    rival.money-=Math.round(l.price*0.85);
+    l.competitorId=rival.id;
+    addCompAction(rival,"اشترى أرضاً في "+l.area+" بعد تراجعك");
+    game.event="🏴 "+rival.short+" اشترى الأرض";
+    notify("تراجعت — المنافس اشتراها");
+    update();return;
+  }
+  
+  game.money-=buyPrice;game.totalSpent+=buyPrice;l.owned=true;
+  game.playerBuysToday++;
+  notify("🌳 اشتريت بـ "+cash(buyPrice));
+  update();
+}
+
+function buyMarketProperty(marketId){
+  const l=game.lands.find(x=>x.marketProperty&&x.marketProperty.id===marketId);
+  if(!l)return;
+  const m=l.marketProperty;
+  const buyPrice=priceWithSpread(m.price,true);
+  if(game.money<buyPrice){notify("تحتاج "+cash(buyPrice));return}
+  game.money-=buyPrice;game.totalSpent+=buyPrice;
+  l.owned=true;l.marketProperty=null;
+  game.owned.push({
+    id:game.nextId++,lotId:l.id,name:m.name,emoji:m.emoji,area:l.area,
+    price:Math.round(m.price*0.82),rent:m.rent,size:m.size,
+    rented:false,level:0,buildingDays:0,condition:m.condition||100,
+    momentum:0,prevPrice:Math.round(m.price*0.82),
+    maintenance:Math.max(15,Math.round(m.price*0.0005))
+  });
+  game.playerBuysToday++;
+  notify("🏠 اشتريت "+m.name+" (دفعت "+cash(buyPrice)+")");
+  update();
+}
+
+function buyFromCompetitor(id){
+  const l=game.lands.find(x=>x.id===id);
+  if(!l||!l.competitorId)return;
+  const comp=getCompetitor(l.competitorId);
+  let base=l.price;
+  if(l.competitorHouse) base+=l.competitorHouse.price*conditionMultiplier(l.competitorHouse.condition);
+  const buyPrice=priceWithSpread(Math.round(base*1.35),true);
+  if(game.money<buyPrice){notify("تحتاج "+cash(buyPrice));return}
+  if(!confirm("شراء من "+(comp?comp.name:"المنافس")+" بـ "+cash(buyPrice)+"؟"))return;
+  game.money-=buyPrice;game.totalSpent+=buyPrice;
+  if(comp) comp.money+=Math.round(buyPrice*0.7);
+  l.competitorId=null;l.owned=true;
+  if(l.competitorHouse){
+    const h=l.competitorHouse;
+    game.owned.push({
+      id:game.nextId++,lotId:l.id,name:h.name,emoji:h.emoji,area:l.area,
+      price:Math.round(buyPrice*0.8),rent:h.rent,size:h.size,
+      rented:false,level:0,buildingDays:0,condition:h.condition||100,
+      momentum:0,prevPrice:Math.round(buyPrice*0.8),
+      maintenance:Math.max(15,Math.round(buyPrice*0.0005))
+    });
+    l.competitorHouse=null;
+  }
+  notify("🏴 اشتريت من المنافس");update();
+}
+
+function sellLand(id){
+  const l=game.lands.find(x=>x.id===id);
+  if(!l||!l.owned)return;
+  if(l.building||game.owned.some(p=>p.lotId===id)){notify("لا يمكن بيع الأرض منفصلة");return}
+  const sellPrice=priceWithSpread(l.price,false);
+  if(!confirm(`بيع الأرض\n\nالسعر السوقي: ${cash(l.price)}\n- عمولة 5%: ${cash(sellPrice)}\n\nستستلم: ${cash(sellPrice)}\n\nبيع؟`))return;
+  game.money+=sellPrice;game.totalSales+=sellPrice;
+  l.owned=false;l.building=false;
+  notify("🌳 بعت الأرض بـ "+cash(sellPrice));update();
+}
+
+function startBuildOn(id){selectedLot=id;showTab("build")}
+
+function showTab(t){
+  tab=t;
+  TAB_ORDER.forEach(x=>{const el=document.getElementById(x+"Tab");if(el)el.classList.toggle("active",x===t)});
+  document.querySelectorAll(".nav button").forEach((b,i)=>b.classList.toggle("active",TAB_ORDER[i]===t));
+  renderItems();
+}
+
+/* ============ RENDER ITEMS ============ */
+function renderItems(){
+  const el=document.getElementById("items");
+  el.innerHTML="";
+  if(tab==="bank"){renderBank(el);return}
+  if(tab==="company"){renderCompany(el);return}
+  
+  if(tab==="build"){
+    const taxInfo=calcUnusedLandTax();
+    if(taxInfo.tax>0){
+      const warn=document.createElement("div");
+      warn.className="notice";
+      warn.style.background=taxInfo.count>=9?"#ffe0e0":"#fff4d6";
+      warn.style.color=taxInfo.count>=9?"#8a2020":"#7a5a10";
+      warn.innerHTML=`📋 <b>ضريبة:</b> ${taxInfo.count} أرض × ${taxInfo.rateLabel} = <b>${cash(taxInfo.tax)}/يوم</b><br><span style="font-size:11px">ابنِ عليها الآن!</span>`;
+      el.appendChild(warn);
+    }
+    const available=game.lands.filter(l=>l.owned&&!l.building&&!game.owned.some(p=>p.lotId===l.id));
+    if(!available.length){el.innerHTML='<div class="empty-box">اشترِ أرضاً فارغة أولاً 🌱</div>';return}
+    const box=document.createElement("div");box.className="panel";
+    box.innerHTML="<h3>🔨 مشاريع البناء</h3>";
+    const select=document.createElement("select");
+    available.forEach(l=>{
+      const o=document.createElement("option");o.value=l.id;o.textContent="الأرض "+l.id+" - "+l.area;select.appendChild(o);
+    });
+    if(selectedLot&&available.some(l=>l.id===selectedLot))select.value=selectedLot;
+    box.appendChild(select);
+    TYPES.forEach((b,i)=>{
+      const d=document.createElement("div");d.className="item";
+      d.innerHTML=`<div class="itemhead"><h3>${b.emoji} ${b.name}</h3><b class="price">${cash(b.cost)}</b></div>
+      <div class="details"><span>📐 ${b.size} م²</span><span>💵 ${cash(b.rent)}/يوم</span><span>⏳ ${b.days} أيام</span></div>
+      <button class="buy" style="width:100%" onclick="build(${i},Number(this.closest('.panel').querySelector('select').value))">بدء البناء</button>`;
+      box.appendChild(d);
+    });
+    el.appendChild(box);return;
+  }
+  
+  if(tab==="mine"){
+    const ownedLands=game.lands.filter(l=>l.owned&&!l.building&&!game.owned.some(p=>p.lotId===l.id));
+    const ownedProps=game.owned;
+    if(!ownedLands.length && !ownedProps.length){el.innerHTML='<div class="empty-box">لا تملك شيئاً بعد</div>';return}
+    if(ownedLands.length){
+      const taxInfo=calcUnusedLandTax();
+      const t=document.createElement("h3");t.className="section-title";t.textContent="🌳 أراضي فارغة ("+ownedLands.length+")";el.appendChild(t);
+      if(taxInfo.tax>0){
+        const warn=document.createElement("div");
+        warn.className="notice";
+        warn.style.background=taxInfo.count>=9?"#ffe0e0":"#fff4d6";
+        warn.style.color=taxInfo.count>=9?"#8a2020":"#7a5a10";
+        warn.innerHTML=`📋 <b>الضريبة: ${cash(taxInfo.tax)}/يوم</b> (${taxInfo.rateLabel})`;
+        el.appendChild(warn);
+      }
+      ownedLands.forEach(l=>{
+        const d=document.createElement("div");d.className="item";
+        const isTaxed=taxInfo.tax>0;
+        const sellPrice=priceWithSpread(l.price,false);
+        d.innerHTML=`<div class="itemhead"><div><h3>🌳 أرض ${isTaxed?'<span style="color:#8a6a20;font-size:11px">📋</span>':''}</h3><small>${l.area}</small></div><b class="price">${cash(l.price)} ${sparklineHTML(l.history)}</b></div>
+        <div class="details">
+          <span>📍 رقم: ${l.id}</span>
+          ${isTaxed?'<span style="color:#8a6a20">📋 ضريبة</span>':''}
+          <span>${trendHTML(l.price,l.prevPrice)||""}</span>
+        </div>
+        <div class="actions">
+          <button class="rent" onclick="startBuildOn(${l.id})">🔨 بناء</button>
+          <button class="sell" onclick="sellLand(${l.id})">💵 بيع (~${cash(sellPrice)})</button>
+        </div>`;
+        el.appendChild(d);
+      });
+    }
+    if(ownedProps.length){
+      const t=document.createElement("h3");t.className="section-title";t.textContent="🏠 عقارات ("+ownedProps.length+")";el.appendChild(t);
+      ownedProps.forEach(p=>{
+        const d=document.createElement("div");d.className="item";
+        const land=getLandOf(p);
+        const hasLand=land&&land.owned;
+        const totalVal=propTotalValue(p);
+        const stars=(p.level||0)>0?" "+"⭐".repeat(p.level):"";
+        const cond=p.condition??100;
+        const condColor=cond>=70?"#176b4b":(cond>=40?"#a87020":"#a12b2b");
+        const buttons=`${p.buildingDays>0?'<button class="repair" disabled>قيد البناء</button>':
+          p.rented?`<button class="sell" onclick="stopRent(${p.id})">إيقاف الإيجار</button>`:`<button class="rent" onclick="startRent(${p.id})">تأجير</button>`}
+          ${cond<100 && p.buildingDays<=0 && !p.rented?`<button class="fix" onclick="repairProperty(${p.id})">🔧 ترميم</button>`:''}
+          ${(p.level||0)<MAX_LEVEL && p.buildingDays<=0 && !p.rented?`<button class="repair" onclick="upgradeProperty(${p.id})">⭐ ترقية</button>`:''}
+          <button class="sell" onclick="sellProperty(${p.id})">${hasLand?'بيع + أرض':'بيع'}</button>`;
+        d.innerHTML=`<div class="itemhead"><div><h3>${p.emoji} ${p.name}${stars}</h3><small>${p.area||"المدينة"}</small></div><b class="price">${cash(totalVal)} ${trendHTML(p.price,p.prevPrice)||""}</b></div>
+        <div class="details">
+          <span>📐 ${p.size} م²</span>
+          <span>💵 ${cash(p.rent)}/يوم</span>
+          ${p.rented?'<span>🔑 مؤجر</span>':''}
+          ${p.buildingDays>0?'<span>🚧 '+p.buildingDays+' أيام</span>':''}
+          ${hasLand?'<span>🌳 أرض</span>':''}
+          ${(p.level||0)>0?'<span>⭐ '+p.level+'</span>':''}
+          <span style="color:${condColor};font-weight:bold">🔧 ${Math.round(cond)}%</span>
+        </div>
+        <div class="actions">${buttons}</div>`;
+        el.appendChild(d);
+      });
+    }
+    return;
+  }
+  
+  /* Market */
+  const list=getMarketProperties();
+  if(!list.length){el.innerHTML='<div class="empty-box">لا توجد عقارات معروضة</div>';return}
+  if(marketCount()>=8){
+    const w=document.createElement("div");w.className="notice";
+    w.style.background="#ffe0e0";w.style.color="#7a1010";
+    w.innerHTML="🚨 <b>السوق مغرق!</b> "+marketCount()+" عقارات — الأسعار تنهار";
+    el.appendChild(w);
+  }
+  list.forEach(p=>{
+    const d=document.createElement("div");d.className="item";
+    const cond=p.condition??100;
+    const condColor=cond>=70?"#176b4b":(cond>=40?"#a87020":"#a12b2b");
+    const buyPrice=priceWithSpread(p.price,true);
+    d.innerHTML=`<div class="itemhead"><div><h3>${p.emoji} ${p.name}</h3><small>${p.area}</small></div>
+    <div style="text-align:left"><div class="price">${cash(p.price)}</div><small style="font-size:10px;color:#a12b2b">+عمولة: ${cash(buyPrice)}</small></div></div>
+    <div class="details">
+      <span>📐 ${p.size} م²</span>
+      <span>💵 ${cash(p.rent)}/يوم</span>
+      <span style="color:${condColor}">🔧 ${Math.round(cond)}%</span>
+      ${p.seller==="comp"?'<span style="color:#a12b2b">🏴 منافس</span>':''}
+      ${p.prevPrice?trendHTML(p.price,p.prevPrice):''}
+    </div>
+    <div class="actions"><button class="buy" onclick="buyMarketProperty(${p.id})">شراء</button></div>`;
+    el.appendChild(d);
+  });
+}
+
+/* ============ BANK ============ */
+function renderBank(el){
+  const box=document.createElement("div");box.className="panel";
+  box.innerHTML=`
+  <h3>🏦 البنك</h3>
+  <div class="notice">فائدة يومية 0.5% من أصل الدين.</div>
+  <p>الدين: <b>${cash(game.debt)}</b></p>
+  <p>القسط اليومي: <b>${cash(game.loanPayment)}</b></p>
+  <label>مبلغ القرض (1,000 - 200,000)</label>
+  <input id="loanAmount" type="number" min="1000" max="200000" step="1000" value="20000">
+  <button class="primary" onclick="takeLoan()">طلب قرض</button>
+  <hr>
+  <h3>💳 سداد</h3>
+  <input id="payAmount" type="number" min="1" value="1000">
+  <button class="primary" onclick="repayLoan()">سداد جزء</button>`;
+  el.appendChild(box);
+}
+
+/* ============ COMPANY ============ */
+function renderCompany(el){
+  const box=document.createElement("div");box.className="panel";
+  const slotsHtml=[0,1,2].map(s=>{
+    const active=s===game.saveSlot;
+    const raw=localStorage.getItem(SLOT_KEY(s));
+    let label="فارغة";
+    try{const d=JSON.parse(raw);if(d&&Number.isFinite(d.money))label=cash(d.money);}catch(e){}
+    return `<button class="slot-tab ${active?'active':''}" onclick="switchSlot(${s})">فتحة ${s+1}<small>${active?'الحالية':label}</small></button>`;
+  }).join("");
+  
+  let chartHtml='<div class="empty-box">سيظهر بعد أيام</div>';
+  if(game.wealthHistory.length>=2){
+    const hist=game.wealthHistory.slice(-30);
+    const vals=hist.map(h=>h.wealth);
+    const max=Math.max(...vals);const min=Math.min(...vals);const range=max-min||1;
+    const bars=hist.map(h=>{
+      const pct=((h.wealth-min)/range)*100;
+      return `<div class="chart-bar" style="height:${Math.max(3,pct)}%" title="يوم ${h.day}: ${cash(h.wealth)}"></div>`;
+    }).join("");
+    chartHtml=`<div class="chart-wrap"><div class="chart-bars">${bars}</div><div class="chart-labels"><span>${cash(min)}</span><span>${cash(max)}</span></div></div>`;
+  }
+  
+  const achHtml=ACHIEVEMENTS.map(a=>{
+    const unlocked=game.achievements.includes(a.id);
+    return `<div class="ach-item ${unlocked?'unlocked':'locked'}"><span class="ach-emoji">${a.emoji}</span>${a.name}</div>`;
+  }).join("");
+  
+  const scores=getScores();
+  const share=getShare();
+  const rank=getPlayerRank();
+  const penalty=getRentPenalty();
+  
+  // Competitors detail cards
+  const compCards=game.competitors.map(c=>{
+    const score=getCompetitorScore(c);
+    const houses=game.lands.filter(l=>l.competitorId===c.id&&l.competitorHouse).length;
+    const rented=game.lands.filter(l=>l.competitorId===c.id&&l.competitorHouse&&l.competitorHouse.rented).length;
+    const lands=game.lands.filter(l=>l.competitorId===c.id&&!l.competitorHouse).length;
+    const feedHtml=(c.feed||[]).slice(0,4).map(f=>
+      `<div class="comp-feed-item"><span class="comp-feed-day">يوم ${f.day}</span><span class="comp-feed-text">${f.text}</span></div>`
+    ).join("")||'<div class="comp-feed-item"><span class="comp-feed-text" style="color:#999">لا أخبار بعد</span></div>';
+    
+    const debtTxt=(c.debt||0)>0?`<span style="color:#a12b2b">🏦 ${cash(c.debt)}</span>`:`<span>🏦 0</span>`;
+    const owesYou=(c.playerLoans||[]).reduce((s,l)=>s+(l.repay||0),0);
+    const owesYouTxt=owesYou>0?`<div style="font-size:10px;color:#176b4b;margin-top:4px;background:#e2f2e9;padding:4px 8px;border-radius:6px">💸 مدين لك بـ ${cash(owesYou)}</div>`:"";
+    return `<div class="comp-detail-card">
+      <div class="cd-head">
+        <div class="comp-dot" style="background:${c.color};width:12px;height:12px"></div>
+        <div>
+          <div class="cd-name">${c.name}</div>
+          <div class="cd-strat">${c.strategyName} • عدوانية ${Math.round(c.aggression*100)}%</div>
+        </div>
+      </div>
+      <div class="cd-stats">
+        <span>💰 ${cash(c.money)}</span>
+        <span>🏠 ${houses}</span>
+        <span>🔑 ${rented}</span>
+        ${debtTxt}
+      </div>
+      ${owesYouTxt}
+      <div class="comp-feed" style="max-height:110px;margin-top:6px">${feedHtml}</div>
+    </div>`;
+  }).join("");
+  
+  const taxInfo=calcUnusedLandTax();
+  const taxTableRows=TAX_BRACKETS.map(b=>{
+    const isActive=taxInfo.count>=b.min&&taxInfo.count<=b.max;
+    const isDanger=isActive&&b.rate>=0.0065;
+    const cls=isDanger?"danger":(isActive?"active":"");
+    return `<tr class="${cls}"><td>${b.min}-${b.max===Infinity?'+':b.max} أرض</td><td>${b.label}</td></tr>`;
+  }).join("");
+  
+  box.innerHTML=`
+  <h3>💾 فتحات الحفظ</h3>
+  <div class="slot-tabs">${slotsHtml}</div>
+  <hr>
+  <h3>🏢 ${game.companyName}</h3>
+  <div class="notice">
+    المستوى: ${game.level} • الموظفون: ${game.staff} • المكتب: ${game.office?"مملوك":"غير مملوك"}<br>
+    ترتيبك الحالي: <b>#${rank}</b> من 6
+  </div>
+  
+  <h3>⚔️ المنافسون الخمسة</h3>
+  ${compCards}
+  
+  ${penalty>0?`<div class="notice" style="background:#ffe0e0;color:#7a1010;margin-top:8px">📉 <b>ضغط المنافسة:</b> دخلك منخفض <b>${Math.round(penalty*100)}%</b> بسبب كثرة الإيجارات المنافسة</div>`:''}
+  
+  <button class="buy" style="width:100%;margin-top:10px" onclick="buyOffice()">🏢 شراء مكتب (80,000 د.ت)</button>
+  <button class="buy" style="width:100%;margin-top:6px" onclick="hireStaff()">👷 توظيف (5,000 د.ت)</button>
+  <button class="primary" style="margin-top:8px" onclick="statistics()">📊 التقرير الكامل</button>
+  <button class="repair" style="width:100%;margin-top:6px" onclick="showWeeklyReport()">📊 تقرير المنافسة</button>
+  
+  <hr>
+  <h3>📋 الضريبة التصاعدية</h3>
+  <table class="tax-table">
+    <thead><tr><th>العدد</th><th>المعدل</th></tr></thead>
+    <tbody>${taxTableRows}</tbody>
+  </table>
+  <div class="notice" style="margin-top:8px;background:${taxInfo.tax>0?'#fff4d6':'#edf5ee'};color:${taxInfo.tax>0?'#7a5a10':'#315d43'}">
+    <b>حالتك:</b> ${taxInfo.count} أرض × ${taxInfo.rateLabel} = <b>${cash(taxInfo.tax)}/يوم</b><br>
+    إجمالي مدفوع: ${cash(game.totalTax||0)}
+  </div>
+  
+  <hr>
+  <h3>📈 تطور الثروة</h3>
+  ${chartHtml}
+  <hr>
+  <h3>🏆 الإنجازات (${game.achievements.length}/${ACHIEVEMENTS.length})</h3>
+  <div class="ach-list">${achHtml}</div>
+  <hr>
+  <label>اسم شركتك</label>
+  <input id="companyName" maxlength="35" value="${game.companyName.replace(/"/g,"&quot;")}">
+  <button class="primary" onclick="renameCompany()">تغيير</button>`;
+  el.appendChild(box);
+}
+
+/* ============ ACTIONS ============ */
+function build(index,lotId){
+  const b=TYPES[index];
+  const l=game.lands.find(x=>x.id===lotId);
+  if(!l||!l.owned||l.building||game.owned.some(p=>p.lotId===lotId))return;
+  if(game.money<b.cost){notify("رصيدك لا يكفي");return}
+  if(!confirm("بناء "+b.name+" مقابل "+cash(b.cost)+"؟"))return;
+  game.money-=b.cost;game.totalSpent+=b.cost;l.building=true;
+  game.owned.push({
+    id:game.nextId++,lotId,name:b.name,emoji:b.emoji,
+    area:l.area,price:b.value,rent:b.rent,size:b.size,
+    rented:false,level:0,buildingDays:b.days,condition:100,
+    momentum:0,prevPrice:b.value,
+    maintenance:Math.max(15,Math.round(b.value*.0005))
+  });
+  selectedLot=null;notify("🚧 بدأ البناء");update();
+}
+
+function sellProperty(id){
+  const p=game.owned.find(x=>x.id===id);
+  if(!p)return;
+  if(p.rented||p.buildingDays>0){notify("أوقف التأجير وانتظر");return}
+  const land=getLandOf(p);
+  const hasLand=land&&land.owned;
+  const condMult=conditionMultiplier(p.condition);
+  const housePrice=Math.round(p.price*condMult*(1-SELL_SPREAD));
+  const landPrice=hasLand?Math.round(land.price*(1-SELL_SPREAD)):0;
+  const total=housePrice+landPrice;
+  if(!confirm((hasLand?"بيع "+p.name+" + الأرض":"بيع "+p.name)+"\n\nستستلم: "+cash(total)+"\n(عمولة 5% مخصومة)"))return;
+  game.money+=total;game.totalSales+=total;
+  if(hasLand){land.owned=false;land.building=false}
+  game.owned=game.owned.filter(x=>x.id!==id);
+  notify("💵 بعت بـ "+cash(total));update();
+}
+
+function startRent(id){
+  const p=game.owned.find(x=>x.id===id);
+  if(!p||p.rented||p.buildingDays>0)return;
+  p.rented=true;notify("🔑 تم تأجير العقار");update();
+}
+function stopRent(id){
+  const p=game.owned.find(x=>x.id===id);
+  if(!p)return;
+  p.rented=false;notify("تم إيقاف التأجير");update();
+}
+
+function repairProperty(id){
+  const p=game.owned.find(x=>x.id===id);
+  if(!p)return;
+  if(p.rented||p.buildingDays>0){notify("أوقف التأجير أولاً");return}
+  const cond=p.condition??100;
+  if(cond>=100){notify("بحالة ممتازة");return}
+  const cost=Math.round(p.price*(1-cond/100)*0.15);
+  if(game.money<cost){notify("تحتاج "+cash(cost));return}
+  if(!confirm("ترميم "+p.name+" بـ "+cash(cost)+"؟"))return;
+  game.money-=cost;game.totalSpent+=cost;
+  p.condition=100;
+  notify("🔧 تم الترميم");update();
+}
+
+function upgradeProperty(id){
+  const p=game.owned.find(x=>x.id===id);
+  if(!p)return;
+  if(p.rented||p.buildingDays>0){notify("أوقف التأجير أولاً");return}
+  const cur=p.level||0;
+  if(cur>=MAX_LEVEL){notify("وصل للحد الأقصى");return}
+  const cost=Math.round(p.price*UPGRADE_COSTS[cur]);
+  const mult=UPGRADE_MULTS[cur];
+  if(game.money<cost){notify("تحتاج "+cash(cost));return}
+  if(!confirm("ترقية لمستوى "+(cur+1)+" بـ "+cash(cost)+"؟"))return;
+  game.money-=cost;game.totalSpent+=cost;
+  p.price=Math.round(p.price*mult.v);
+  p.rent=Math.round(p.rent*mult.r);
+  p.level=cur+1;
+  notify("⭐ ترقية للمستوى "+p.level);update();
+}
+
+function takeLoan(){
+  const amount=Math.floor(Number(document.getElementById("loanAmount").value));
+  if(!Number.isFinite(amount)||amount<1000||amount>200000){notify("مبلغ غير صحيح");return}
+  if(game.debt>0){notify("سدد قرضك أولاً");return}
+  game.money+=amount;game.debt=amount;game.loanDays=30;game.loanPayment=Math.ceil(amount/30);
+  notify("تمت الموافقة");update();
+}
+function repayLoan(){
+  let amount=Math.floor(Number(document.getElementById("payAmount").value));
+  if(!Number.isFinite(amount)||amount<=0){notify("مبلغ غير صحيح");return}
+  if(game.debt<=0){notify("ليس عليك دين");return}
+  if(game.money<amount){notify("رصيدك لا يكفي");return}
+  amount=Math.min(amount,game.debt);
+  game.money-=amount;game.debt-=amount;
+  if(game.debt===0){game.loanDays=0;game.loanPayment=0}
+  else game.loanPayment=Math.min(game.loanPayment,game.debt);
+  notify("تم سداد "+cash(amount));update();
+}
+function buyOffice(){
+  if(game.office){notify("لديك مكتب");return}
+  if(game.money<80000){notify("تحتاج 80,000");return}
+  if(!confirm("شراء المكتب بـ 80,000 د.ت؟"))return;
+  game.money-=80000;game.totalSpent+=80000;
+  game.office=true;game.level++;
+  notify("🏢 لديك مكتب");update();
+}
+function hireStaff(){
+  if(!game.office){notify("اشترِ مكتباً أولاً");return}
+  if(game.staff>=10){notify("الحد 10 موظفين");return}
+  if(game.money<5000){notify("تحتاج 5,000");return}
+  game.money-=5000;game.totalSpent+=5000;
+  game.staff++;notify("تم توظيف موظف");update();
+}
+function renameCompany(){
+  const name=document.getElementById("companyName").value.trim();
+  if(!name){notify("اكتب اسماً");return}
+  game.companyName=name;notify("تم التغيير");update();
+}
+function switchSlot(slot){
+  if(slot===game.saveSlot)return;
+  if(!confirm("الانتقال للفتحة "+(slot+1)+"؟"))return;
+  save();
+  game=freshGame();game.saveSlot=slot;
+  load();createLots();
+  lastDayTimestamp=Date.now();
+  pausedAt=game.timerPaused?Date.now():0;
+  update();showTab("market");
+}
+
+/* ============ CALLS ============ */
+function makeCall(){
+  if(pendingCall){notify("لديك مكالمة");return}
+  negotiateRounds=0;
+  const emptyLands=game.lands.filter(l=>l.owned&&!l.building&&!game.owned.some(p=>p.lotId===l.id));
+  const readyProps=game.owned.filter(x=>!x.rented&&!(x.buildingDays>0));
+  const marketList=getMarketProperties();
+  const boom=isBoom(),rec=isRecession(),pressure=marketPressure();
+  
+  // Competitors with cash who can buy from player (most of them now have lots of money)
+  const richComps=game.competitors.filter(c=>c.money>80000);
+  // Competitors who have sellable properties
+  const compSellProps=game.lands.filter(l=>l.competitorId&&l.competitorHouse&&l.competitorHouse.buildingDays===0&&!l.competitorHouse.rented);
+  // Very rare loan only when truly broke
+  const needyComps=game.competitors.filter(c=>c.money<20000 && (c.debt||0)<40000);
+  
+  const choices=[];
+  // Normal market offers
+  if(marketList.length) choices.push({kind:"buy",w:boom?18:(rec?35:24)});
+  if(readyProps.length) choices.push({kind:"sell",w:boom?22:(rec?12:18)});
+  if(emptyLands.length) choices.push({kind:"land",w:boom?12:(rec?10:12)});
+  
+  // COMPETITIVE phone deals — MAIN FOCUS of the game
+  // Competitors buy YOUR properties
+  if(readyProps.length && richComps.length) choices.push({kind:"comp-buy-prop",w:boom?38:(rec?22:32)});
+  // Competitors buy YOUR lands
+  if(emptyLands.length && richComps.length) choices.push({kind:"comp-buy-land",w:boom?34:(rec?20:28)});
+  // You can buy FROM competitors
+  if(compSellProps.length) choices.push({kind:"comp-sell-prop",w:boom?24:(rec?32:28)});
+  
+  // Loans are very rare — not the main gameplay
+  if(needyComps.length && game.money>50000) choices.push({kind:"loan-request",w:3});
+  
+  if(!choices.length){notify("لا توجد عروض");return}
+  
+  const total=choices.reduce((s,x)=>s+x.w,0);
+  let roll=Math.random()*total;
+  let chosen=choices[0].kind;
+  for(const c of choices){if(roll<c.w){chosen=c.kind;break}roll-=c.w;}
+  
+  const buyMult=boom?1.14:(rec?0.97:1.06);
+  const sellMult=boom?1.10:(rec?0.94:1.03);
+  
+  if(chosen==="buy"){
+    const m=marketList[Math.floor(Math.random()*marketList.length)];
+    const offerPrice=Math.round(m.price*(boom?0.94:0.91)*pressure*0.92);
+    const fullCost=priceWithSpread(offerPrice,true);
+    const marketVal=m.price;
+    const profitLoss=marketVal-fullCost;
+    const profitPct=((marketVal-fullCost)/fullCost)*100;
+    pendingCall={kind:"buy",id:m.id,price:offerPrice};
+    playRingtone(null);
+    showCall("📞 بائع عقارات",`يعرض عليك <b>${m.name}</b>`,offerPrice,"السعر المطلوب",null,{
+      area:m.area, name:m.name, emoji:m.emoji, size:m.size, condition:m.condition, rent:m.rent,
+      marketValue:marketVal, fullCost:fullCost, profitLoss:profitLoss, profitPct:profitPct
+    });
+  }else if(chosen==="sell"){
+    const p=readyProps[Math.floor(Math.random()*readyProps.length)];
+    const land=getLandOf(p);
+    const condMult=conditionMultiplier(p.condition);
+    const marketVal=p.price*condMult+(land&&land.owned?land.price:0);
+    const price=Math.round(marketVal*(sellMult+Math.random()*0.05)*pressure);
+    const profitLoss=price-marketVal;
+    const profitPct=((price-marketVal)/marketVal)*100;
+    pendingCall={kind:"sell",id:p.id,price};
+    playRingtone(null);
+    showCall("📞 مشتري",`يريد شراء <b>${p.name}</b>${land&&land.owned?" + الأرض":""}`,price,"يعرض عليك",null,{
+      area:p.area||"المدينة", name:p.name, emoji:p.emoji, size:p.size, condition:p.condition, rent:p.rent,
+      marketValue:Math.round(marketVal), profitLoss:Math.round(profitLoss), profitPct:profitPct
+    });
+  }else if(chosen==="land"){
+    const l=emptyLands[Math.floor(Math.random()*emptyLands.length)];
+    const price=Math.round(l.price*(sellMult+Math.random()*0.08)*pressure);
+    const profitLoss=price-l.price;
+    const profitPct=((price-l.price)/l.price)*100;
+    pendingCall={kind:"land",id:l.id,price};
+    playRingtone(null);
+    showCall("📞 مشتري أراضي",`يريد شراء <b>أرضك</b> في ${l.area}`,price,"يعرض عليك",null,{
+      area:l.area, name:"أرض فارغة", emoji:"🌳", marketValue:l.price,
+      profitLoss:Math.round(profitLoss), profitPct:profitPct
+    });
+  }else if(chosen==="comp-buy-prop"){
+    const p=readyProps[Math.floor(Math.random()*readyProps.length)];
+    const comp=richComps[Math.floor(Math.random()*richComps.length)];
+    const land=getLandOf(p);
+    const condMult=conditionMultiplier(p.condition);
+    const marketVal=p.price*condMult+(land&&land.owned?land.price:0);
+    // Competitor offers slightly above or around market depending on aggression
+    const offerMult=buyMult*(0.95+comp.aggression*0.08+Math.random()*0.06);
+    const price=Math.round(marketVal*offerMult);
+    const profitLoss=price-marketVal;
+    const profitPct=((price-marketVal)/marketVal)*100;
+    pendingCall={kind:"comp-buy-prop",id:p.id,price,compId:comp.id};
+    playRingtone(comp);
+    showCall("🏴 "+comp.short,`<b>${comp.name}</b> يريد شراء <b>${p.name}</b>${land&&land.owned?" + الأرض":""} منك!`,price,"يعرض عليك",comp,{
+      area:p.area||"المدينة", name:p.name, emoji:p.emoji, size:p.size, condition:p.condition, rent:p.rent,
+      marketValue:Math.round(marketVal), profitLoss:Math.round(profitLoss), profitPct:profitPct
+    });
+  }else if(chosen==="comp-buy-land"){
+    const l=emptyLands[Math.floor(Math.random()*emptyLands.length)];
+    const comp=richComps[Math.floor(Math.random()*richComps.length)];
+    const offerMult=buyMult*(0.92+comp.aggression*0.08+Math.random()*0.08);
+    const price=Math.round(l.price*offerMult);
+    const profitLoss=price-l.price;
+    const profitPct=((price-l.price)/l.price)*100;
+    pendingCall={kind:"comp-buy-land",id:l.id,price,compId:comp.id};
+    playRingtone(comp);
+    showCall("🏴 "+comp.short,`<b>${comp.name}</b> يريد شراء <b>أرضك</b> في ${l.area}!`,price,"يعرض عليك",comp,{
+      area:l.area, name:"أرض فارغة", emoji:"🌳", marketValue:l.price,
+      profitLoss:Math.round(profitLoss), profitPct:profitPct
+    });
+  }else if(chosen==="comp-sell-prop"){
+    const l=compSellProps[Math.floor(Math.random()*compSellProps.length)];
+    const h=l.competitorHouse;
+    const comp=getCompetitor(l.competitorId);
+    const condMult=conditionMultiplier(h.condition??100);
+    const marketVal=l.price+h.price*condMult;
+    // They ask a bit above market
+    const price=Math.round(marketVal*(1.05+Math.random()*0.12));
+    const fullCost=priceWithSpread(price,true);
+    const profitLoss=marketVal-fullCost;
+    const profitPct=((marketVal-fullCost)/fullCost)*100;
+    pendingCall={kind:"comp-sell-prop",id:l.id,price,compId:l.competitorId};
+    playRingtone(comp);
+    showCall("🏴 "+(comp?comp.short:"منافس"),`<b>${comp?comp.name:"منافس"}</b> يعرض عليك شراء <b>${h.name}</b> + الأرض`,price,"يطلب",comp,{
+      area:l.area, name:h.name, emoji:h.emoji, size:h.size, condition:h.condition, rent:h.rent,
+      marketValue:Math.round(marketVal), fullCost:fullCost, profitLoss:Math.round(profitLoss), profitPct:profitPct
+    });
+  }else if(chosen==="loan-request"){
+    const comp=needyComps[Math.floor(Math.random()*needyComps.length)];
+    const amount=Math.round((12000+Math.random()*28000)/1000)*1000;
+    const interestRate=0.09+Math.random()*0.06;
+    const repay=Math.round(amount*(1+interestRate));
+    pendingCall={kind:"loan-request",compId:comp.id,amount,repay,days:12};
+    playRingtone(comp);
+    showCall("🏴 "+comp.short,`<b>${comp.name}</b> يطلب قرضاً صغيراً منك.`,amount,"مبلغ القرض",comp,{
+      isLoan:true, amount:amount, repay:repay, days:12, area:comp.preferredAreas[0]||"—"
+    });
+  }
+  updateTimerDisplay();
+}
+
+function showCall(title,desc,price,verb,comp,extra){
+  // extra = {area, marketValue, fullCost, profitLoss, profitPct, condition, size, rent, name, emoji, isLoan, repay, days}
+  const isComp=!!comp;
+  const color=comp?comp.color:"#c88a10";
+  const accent=`style="border-color:${color};"`;
+  const priceStyle=`style="background:${color}"`;
+  const acceptStyle=`style="background:${color}"`;
+  const avatarLetter=comp?(comp.short[0]||"م"):"☎";
+  
+  let detailsHtml="";
+  let indicatorHtml="";
+  
+  if(extra){
+    const rows=[];
+    if(extra.area) rows.push(`<div class="row"><span class="lbl">📍 الموقع</span><span class="val">${extra.area}</span></div>`);
+    if(extra.name) rows.push(`<div class="row"><span class="lbl">${extra.emoji||"🏠"} العقار</span><span class="val">${extra.name}</span></div>`);
+    if(extra.size) rows.push(`<div class="row"><span class="lbl">📐 المساحة</span><span class="val">${extra.size} م²</span></div>`);
+    if(extra.condition!==undefined) rows.push(`<div class="row"><span class="lbl">🔧 الحالة</span><span class="val">${Math.round(extra.condition)}%</span></div>`);
+    if(extra.rent) rows.push(`<div class="row"><span class="lbl">💵 الإيجار اليومي</span><span class="val">${cash(extra.rent)}</span></div>`);
+    if(extra.marketValue) rows.push(`<div class="row"><span class="lbl">📊 القيمة السوقية</span><span class="val">${cash(extra.marketValue)}</span></div>`);
+    if(extra.fullCost) rows.push(`<div class="row"><span class="lbl">💳 التكلفة الكاملة</span><span class="val" style="color:#a12b2b">${cash(extra.fullCost)}</span></div>`);
+    if(extra.isLoan){
+      rows.push(`<div class="row"><span class="lbl">💰 مبلغ القرض</span><span class="val">${cash(extra.amount||price)}</span></div>`);
+      rows.push(`<div class="row"><span class="lbl">📈 سيرد لك</span><span class="val" style="color:#176b4b">${cash(extra.repay)}</span></div>`);
+      rows.push(`<div class="row"><span class="lbl">📅 المدة</span><span class="val">${extra.days||12} يوم</span></div>`);
+      const profit=extra.repay-(extra.amount||price);
+      rows.push(`<div class="row"><span class="lbl">💎 ربحك المتوقع</span><span class="val" style="color:#176b4b">+${cash(profit)}</span></div>`);
+    }
+    if(rows.length) detailsHtml=`<div class="phone-details">${rows.join("")}</div>`;
+    
+    // Profit / Loss indicator
+    if(extra.profitLoss!==undefined && !extra.isLoan){
+      if(extra.profitLoss>0){
+        indicatorHtml=`<div class="deal-indicator deal-good">✅ صفقة رابحة +${cash(extra.profitLoss)} (${extra.profitPct>0?"+":""}${extra.profitPct.toFixed(1)}%)</div>`;
+      }else if(extra.profitLoss<0){
+        indicatorHtml=`<div class="deal-indicator deal-bad">⚠️ صفقة خاسرة ${cash(extra.profitLoss)} (${extra.profitPct.toFixed(1)}%)</div>`;
+      }else{
+        indicatorHtml=`<div class="deal-indicator deal-neutral">➡️ سعر عادل تقريباً</div>`;
+      }
+    }
+    if(extra.isLoan){
+      const profit=extra.repay-(extra.amount||price);
+      const pct=((profit/(extra.amount||price))*100);
+      indicatorHtml=`<div class="deal-indicator deal-good">💰 فائدة متوقعة +${cash(profit)} (+${pct.toFixed(1)}%)</div>`;
+    }
+  }
+  
+  document.getElementById("callResult").innerHTML=`
+  <div class="phone ringing ${isComp?'comp':''}" ${accent}>
+    <div class="phone-header">
+      <div class="phone-avatar" style="background:${color}">${avatarLetter}</div>
+      <div class="phone-title">
+        <h3>${title}</h3>
+        <div class="sub" style="color:${color}">● يرن الآن</div>
+      </div>
+    </div>
+    <div class="phone-body">${desc}</div>
+    ${detailsHtml}
+    <div style="text-align:center;margin:6px 0">
+      <div style="font-size:11px;color:#63746a;margin-bottom:2px">${verb}</div>
+      <div class="offer-price ${isComp?'comp':''}" ${priceStyle}>${cash(price)}</div>
+      ${indicatorHtml}
+    </div>
+    <div class="phone-actions">
+      <button class="accept ${isComp?'comp':''}" ${acceptStyle} onclick="acceptCall()">✅ قبول</button>
+      <button class="repair" onclick="negotiate()">🤝 تفاوض${negotiateRounds>=2?" (انتهى)":""}</button>
+      <button class="reject" onclick="rejectCall()">❌ رفض</button>
+    </div>
+  </div>`;
+}
+
+function negotiate(){
+  if(!pendingCall)return;
+  if(negotiateRounds>=2){notify("الطرف رفض");return}
+  negotiateRounds++;
+  
+  if(pendingCall.kind==="loan-request"){
+    pendingCall.repay=Math.round(pendingCall.repay*0.96);
+    const comp=getCompetitor(pendingCall.compId);
+    showCall("🏴 "+(comp?comp.short:"منافس"),`<b>${comp?comp.name:""}</b> وافق على شروط أفضل.`,pendingCall.amount,"مبلغ القرض",comp,{
+      isLoan:true, amount:pendingCall.amount, repay:pendingCall.repay, days:pendingCall.days||12,
+      area:comp?comp.preferredAreas[0]:"—"
+    });
+    return;
+  }
+  
+  // Adjust price based on deal direction
+  if(pendingCall.kind==="buy" || pendingCall.kind==="comp-sell-prop"){
+    pendingCall.price=Math.round(pendingCall.price*0.96); // lower what they ask
+  }else{
+    pendingCall.price=Math.round(pendingCall.price*1.03); // higher what they offer you
+  }
+  
+  if(pendingCall.kind==="buy"){
+    const m=getMarketProperties().find(x=>x.id===pendingCall.id);
+    if(!m)return;
+    const fullCost=priceWithSpread(pendingCall.price,true);
+    const profitLoss=m.price-fullCost;
+    const profitPct=((m.price-fullCost)/fullCost)*100;
+    showCall("📞 بائع عقارات",`يعرض عليك <b>${m.name}</b> (بعد تفاوض)`,pendingCall.price,"السعر المطلوب",null,{
+      area:m.area, name:m.name, emoji:m.emoji, size:m.size, condition:m.condition, rent:m.rent,
+      marketValue:m.price, fullCost:fullCost, profitLoss:profitLoss, profitPct:profitPct
+    });
+  }else if(pendingCall.kind==="sell"){
+    const p=game.owned.find(x=>x.id===pendingCall.id);
+    if(!p)return;
+    const land=getLandOf(p);
+    const condMult=conditionMultiplier(p.condition);
+    const marketVal=p.price*condMult+(land&&land.owned?land.price:0);
+    const profitLoss=pendingCall.price-marketVal;
+    const profitPct=((pendingCall.price-marketVal)/marketVal)*100;
+    showCall("📞 مشتري",`يريد <b>${p.name}</b>${land&&land.owned?" + الأرض":""} (بعد تفاوض)`,pendingCall.price,"يعرض عليك",null,{
+      area:p.area||"المدينة", name:p.name, emoji:p.emoji, size:p.size, condition:p.condition, rent:p.rent,
+      marketValue:Math.round(marketVal), profitLoss:Math.round(profitLoss), profitPct:profitPct
+    });
+  }else if(pendingCall.kind==="land"){
+    const l=game.lands.find(x=>x.id===pendingCall.id);
+    if(!l)return;
+    const profitLoss=pendingCall.price-l.price;
+    const profitPct=((pendingCall.price-l.price)/l.price)*100;
+    showCall("📞 مشتري أراضي",`يريد <b>أرضك</b> في ${l.area} (بعد تفاوض)`,pendingCall.price,"يعرض عليك",null,{
+      area:l.area, name:"أرض فارغة", emoji:"🌳", marketValue:l.price,
+      profitLoss:Math.round(profitLoss), profitPct:profitPct
+    });
+  }else if(pendingCall.kind==="comp-buy-prop"){
+    const p=game.owned.find(x=>x.id===pendingCall.id);
+    const comp=getCompetitor(pendingCall.compId);
+    if(!p||!comp)return;
+    const land=getLandOf(p);
+    const condMult=conditionMultiplier(p.condition);
+    const marketVal=p.price*condMult+(land&&land.owned?land.price:0);
+    const profitLoss=pendingCall.price-marketVal;
+    const profitPct=((pendingCall.price-marketVal)/marketVal)*100;
+    showCall("🏴 "+comp.short,`<b>${comp.name}</b> رفع عرضه لـ <b>${p.name}</b>`,pendingCall.price,"يعرض عليك",comp,{
+      area:p.area||"المدينة", name:p.name, emoji:p.emoji, size:p.size, condition:p.condition, rent:p.rent,
+      marketValue:Math.round(marketVal), profitLoss:Math.round(profitLoss), profitPct:profitPct
+    });
+  }else if(pendingCall.kind==="comp-buy-land"){
+    const l=game.lands.find(x=>x.id===pendingCall.id);
+    const comp=getCompetitor(pendingCall.compId);
+    if(!l||!comp)return;
+    const profitLoss=pendingCall.price-l.price;
+    const profitPct=((pendingCall.price-l.price)/l.price)*100;
+    showCall("🏴 "+comp.short,`<b>${comp.name}</b> رفع عرضه لأرضك في ${l.area}`,pendingCall.price,"يعرض عليك",comp,{
+      area:l.area, name:"أرض فارغة", emoji:"🌳", marketValue:l.price,
+      profitLoss:Math.round(profitLoss), profitPct:profitPct
+    });
+  }else if(pendingCall.kind==="comp-sell-prop"){
+    const l=game.lands.find(x=>x.id===pendingCall.id);
+    if(!l||!l.competitorHouse)return;
+    const h=l.competitorHouse;
+    const comp=getCompetitor(pendingCall.compId||l.competitorId);
+    const condMult=conditionMultiplier(h.condition??100);
+    const marketVal=l.price+h.price*condMult;
+    const fullCost=priceWithSpread(pendingCall.price,true);
+    const profitLoss=marketVal-fullCost;
+    const profitPct=((marketVal-fullCost)/fullCost)*100;
+    showCall("🏴 "+(comp?comp.short:"منافس"),`<b>${comp?comp.name:""}</b> خفّض سعر <b>${h.name}</b>`,pendingCall.price,"يطلب",comp,{
+      area:l.area, name:h.name, emoji:h.emoji, size:h.size, condition:h.condition, rent:h.rent,
+      marketValue:Math.round(marketVal), fullCost:fullCost, profitLoss:Math.round(profitLoss), profitPct:profitPct
+    });
+  }
+}
+
+function rejectCall(){
+  pendingCall=null;negotiateRounds=0;
+  document.getElementById("callResult").innerHTML="";
+  notify("انتهت المكالمة");updateTimerDisplay();
+}
+
+function acceptCall(){
+  if(!pendingCall)return;
+  const c=pendingCall;pendingCall=null;negotiateRounds=0;
+  document.getElementById("callResult").innerHTML="";
+  
+  if(c.kind==="buy"){
+    const l=game.lands.find(x=>x.marketProperty&&x.marketProperty.id===c.id);
+    if(!l)return;
+    if(game.money<c.price){notify("لا يكفي");return}
+    const m=l.marketProperty;
+    game.money-=c.price;game.totalSpent+=c.price;
+    l.owned=true;l.marketProperty=null;
+    game.owned.push({
+      id:game.nextId++,lotId:l.id,name:m.name,emoji:m.emoji,area:l.area,
+      price:Math.round(c.price*0.82),rent:m.rent,size:m.size,
+      rented:false,level:0,buildingDays:0,condition:m.condition||100,
+      momentum:0,prevPrice:Math.round(c.price*0.82),
+      maintenance:Math.max(15,Math.round(c.price*0.0005))
+    });
+    notify("🤝 اشتريت "+m.name);
+  }else if(c.kind==="sell"){
+    const p=game.owned.find(x=>x.id===c.id);
+    if(!p)return;
+    game.money+=c.price;game.totalSales+=c.price;
+    const land=getLandOf(p);
+    if(land&&land.owned){land.owned=false;land.building=false}
+    game.owned=game.owned.filter(x=>x.id!==c.id);
+    notify("🤝 بعت "+p.name);
+  }else if(c.kind==="land"){
+    const l=game.lands.find(x=>x.id===c.id);
+    if(!l||!l.owned)return;
+    game.money+=c.price;game.totalSales+=c.price;
+    l.owned=false;l.building=false;
+    notify("🌳 بعت الأرض");
+  }else if(c.kind==="comp-buy-prop"){
+    // Competitor buys player's property
+    const p=game.owned.find(x=>x.id===c.id);
+    if(!p)return;
+    const comp=getCompetitor(c.compId);
+    if(!comp)return;
+    if(comp.money<c.price){notify("المنافس لم يعد يملك المبلغ");return}
+    game.money+=c.price;game.totalSales+=c.price;
+    comp.money-=c.price;
+    const land=getLandOf(p);
+    if(land&&land.owned){
+      land.owned=false;land.building=false;
+      land.competitorId=comp.id;
+      land.competitorHouse={
+        name:p.name,emoji:p.emoji,price:Math.round(c.price*0.85),
+        rent:p.rent,size:p.size,buildingDays:0,rented:false,
+        condition:p.condition||100,daysSinceBuilt:0
+      };
+    }
+    game.owned=game.owned.filter(x=>x.id!==c.id);
+    addCompAction(comp,"اشترى منك "+p.name);
+    game.event="🏴 "+comp.short+" اشترى "+p.name+" منك";
+    notify("🏴 بعت لـ "+comp.short+" بـ "+cash(c.price));
+  }else if(c.kind==="comp-buy-land"){
+    const l=game.lands.find(x=>x.id===c.id);
+    if(!l||!l.owned)return;
+    const comp=getCompetitor(c.compId);
+    if(!comp)return;
+    if(comp.money<c.price){notify("المنافس لم يعد يملك المبلغ");return}
+    game.money+=c.price;game.totalSales+=c.price;
+    comp.money-=c.price;
+    l.owned=false;l.building=false;l.competitorId=comp.id;
+    addCompAction(comp,"اشترى أرضك في "+l.area);
+    game.event="🏴 "+comp.short+" اشترى أرضك";
+    notify("🏴 بعت الأرض لـ "+comp.short);
+  }else if(c.kind==="comp-sell-prop"){
+    // Player buys from competitor via phone
+    const l=game.lands.find(x=>x.id===c.id);
+    if(!l||!l.competitorHouse)return;
+    const comp=getCompetitor(c.compId||l.competitorId);
+    if(game.money<c.price){notify("رصيدك لا يكفي");return}
+    const h=l.competitorHouse;
+    game.money-=c.price;game.totalSpent+=c.price;
+    if(comp) comp.money+=Math.round(c.price*0.9);
+    l.competitorId=null;l.owned=true;
+    game.owned.push({
+      id:game.nextId++,lotId:l.id,name:h.name,emoji:h.emoji,area:l.area,
+      price:Math.round(c.price*0.82),rent:h.rent,size:h.size,
+      rented:false,level:0,buildingDays:0,condition:h.condition||100,
+      momentum:0,prevPrice:Math.round(c.price*0.82),
+      maintenance:Math.max(15,Math.round(c.price*0.0005))
+    });
+    l.competitorHouse=null;
+    if(comp) addCompAction(comp,"باع لك "+h.name);
+    game.event="🏠 اشتريت "+h.name+" من "+(comp?comp.short:"منافس");
+    notify("🏠 اشتريت "+h.name+" من المنافس");
+  }else if(c.kind==="loan-request"){
+    const comp=getCompetitor(c.compId);
+    if(!comp)return;
+    if(game.money<c.amount){notify("رصيدك لا يكفي لإقراضه");return}
+    game.money-=c.amount;
+    comp.money+=c.amount;
+    if(!comp.playerLoans) comp.playerLoans=[];
+    comp.playerLoans.push({amount:c.amount,repay:c.repay,daysLeft:c.days||12,fromPlayer:true});
+    addCompAction(comp,"اقترض "+cash(c.amount)+" منك");
+    game.event="💰 أقرضت "+comp.short+" مبلغ "+cash(c.amount);
+    notify("💰 أقرضت "+comp.short+" — سيرد "+cash(c.repay));
+  }
+  update();
+}
+
+/* ============ NEXT DAY ============ */
+function nextDay(){
+  game.day++;
+  game.playerBuysToday=0;
+  
+  tickEvents();
+  recalcAreaDemand();
+  
+  let rent=0,maintenance=0;
+  const penalty=getRentPenalty();
+  game.owned.forEach(p=>{
+    if(p.buildingDays>0){
+      p.buildingDays--;
+      if(p.buildingDays===0){const l=game.lands.find(x=>x.id===p.lotId);if(l)l.building=false}
+    }else{
+      if(p.rented){
+        const condMult=conditionMultiplier(p.condition);
+        rent+=p.rent*condMult*(1+game.staff*.02)*(1-penalty);
+      }
+      maintenance+=p.maintenance||20;
+    }
+  });
+  
+  updateLandPrices();
+  updateMarketPropertyPrices();
+  updateOwnedPropertyPrices();
+  
+  const salaries=game.staff*100;
+  const taxes=Math.round(game.owned.reduce((s,p)=>s+p.price,0)*.0002);
+  const interest=game.debt*.005;
+  const principal=game.debt>0?Math.min(game.debt,game.loanPayment):0;
+  const landTaxInfo=calcUnusedLandTax();
+  const landTax=landTaxInfo.tax;
+  game.totalTax=(game.totalTax||0)+landTax;
+  const expenses=Math.round(maintenance+salaries+taxes+interest+principal)+landTax;
+  game.money+=Math.round(rent)-expenses;
+  game.totalRent+=Math.round(rent);
+  game.debt=Math.max(0,game.debt-principal);
+  if(game.debt===0){game.loanPayment=0;game.loanDays=0}
+  else game.loanDays=Math.max(0,game.loanDays-1);
+  
+  if(game.money<0){
+    const forced=game.owned.filter(p=>!p.rented&&!(p.buildingDays>0)).sort((a,b)=>a.price-b.price)[0];
+    if(forced){
+      const land=getLandOf(forced);
+      let price=Math.round(forced.price*.75)+(land?Math.round(land.price*.75):0);
+      game.money+=price;game.totalSales+=price;
+      if(land){land.owned=false;land.building=false}
+      game.owned=game.owned.filter(x=>x.id!==forced.id);
+      game.event="⚠️ بيع اضطراري: "+forced.name;
+    }else game.event="⚠️ عجز في الميزانية";
+  }
+  
+  const eventRoll=Math.random();
+  if(eventRoll<.09){game.event="📈 ازدهار اقتصادي عام"}
+  else if(eventRoll<.18){game.event="📉 ركود اقتصادي عام"}
+  else if(eventRoll<.25){game.event="🏗️ توسع عمراني"}
+  else if(game.event.indexOf("⚠️")!==0 && game.pendingNews){game.event=game.pendingNews;game.pendingNews=null}
+  else if(game.event.indexOf("⚠️")!==0){game.event="السوق مستقر"}
+  
+  const mc=marketCount();
+  let listChance=mc<5?0.55:(mc<8?0.30:(mc<12?0.12:0.04));
+  if(Math.random()<listChance){
+    const freeLands=game.lands.filter(l=>!l.owned&&!l.competitorId&&!l.marketProperty&&!l.building);
+    if(freeLands.length && mc<14){
+      const l=freeLands[Math.floor(Math.random()*freeLands.length)];
+      const t=ORIGINAL[Math.floor(Math.random()*ORIGINAL.length)];
+      const areaDemand=game.areaDemand[l.area]||1.0;
+      const houseBase=Math.round(t.price*areaDemand*(0.88+Math.random()*0.28));
+      l.marketProperty={
+        id:game.nextId++,name:t.name,emoji:t.emoji,
+        price:houseBase+l.price,rent:t.rent,size:t.size,
+        condition:100,prevPrice:houseBase+l.price
+      };
+    }
+  }
+  
+  runAllCompetitors();
+  
+  game.wealthHistory.push({day:game.day,wealth:calcWealth()});
+  if(game.wealthHistory.length>60)game.wealthHistory.shift();
+  
+  const net=Math.round(rent)-expenses;
+  let msg="اليوم "+game.day+" | صافي: "+cash(net);
+  if(landTax>0) msg+=" | ضريبة: "+cash(landTax);
+  if(penalty>0) msg+=" | منافسة: -"+Math.round(penalty*100)+"%";
+  notify(msg);
+  update();
+  
+  if(game.day%7===0 && game.lastReportDay!==game.day){
+    game.lastReportDay=game.day;
+    setTimeout(()=>{if(!weeklyReportOpen) showWeeklyReport()},1200);
+  }
+  
+  const callChance=isBoom()?0.42:(isRecession()?0.16:0.30);
+  if(!pendingCall && Math.random()<callChance){
+    setTimeout(()=>{if(!pendingCall&&!weeklyReportOpen)makeCall()},1500);
+  }
+}
+
+/* ============ WEEKLY REPORT ============ */
+function showWeeklyReport(){
+  weeklyReportOpen=true;
+  const scores=getScores();
+  const share=getShare();
+  const rank=getPlayerRank();
+  const penalty=getRentPenalty();
+  
+  let content=`
+    <div class="weekly-row"><span class="lbl">🏆 ترتيبك</span><span class="you">#${rank}</span></div>
+    <div class="weekly-row"><span class="lbl">💰 رأس مالك</span><span class="you">${cash(game.money)}</span></div>
+    <div class="weekly-row"><span class="lbl">💎 ثروتك</span><span class="you">${cash(scores.player)}</span></div>
+    <div class="weekly-row"><span class="lbl">📊 حصتك</span><span class="you">${share.playerPct}%</span></div>
+  `;
+  
+  scores.comps.sort((a,b)=>b.score-a.score).forEach(c=>{
+    content+=`<div class="weekly-row"><span class="lbl">🏴 ${c.name}</span><span class="comp">${cash(c.score)} (${Math.round(c.score/(scores.player+scores.totalComp)*100)}%)</span></div>`;
+  });
+  
+  if(penalty>0) content+=`<div class="weekly-row"><span class="lbl">📉 ضغط الإيجار</span><span class="comp">-${Math.round(penalty*100)}%</span></div>`;
+  
+  let summary="";
+  if(rank===1) summary=`<div class="weekly-summary win">🥇 أنت الأول!</div>`;
+  else if(rank<=3) summary=`<div class="weekly-summary win">🥉 ضمن الثلاثة الأوائل</div>`;
+  else summary=`<div class="weekly-summary lose">⚠️ ترتيبك #${rank} — اللحق!</div>`;
+  
+  document.getElementById("weeklyTitle").textContent=`📊 تقرير اليوم ${game.day}`;
+  document.getElementById("weeklyReportContent").innerHTML=content+summary;
+  document.getElementById("weeklyReport").classList.add("show");
+}
+function closeWeeklyReport(){
+  weeklyReportOpen=false;
+  document.getElementById("weeklyReport").classList.remove("show");
+  lastDayTimestamp=Date.now();
+}
+
+/* ============ STATS ============ */
+function statistics(){
+  const buildings=game.owned.reduce((s,p)=>s+p.price*conditionMultiplier(p.condition),0);
+  const emptyLands=game.lands.filter(l=>l.owned&&!game.owned.some(p=>p.lotId===l.id)).reduce((s,l)=>s+l.price,0);
+  const rent=game.owned.reduce((s,p)=>s+((p.rented&&!(p.buildingDays>0))?p.rent*conditionMultiplier(p.condition)*(1+game.staff*.02)*(1-getRentPenalty()):0),0);
+  const taxInfo=calcUnusedLandTax();
+  const scores=getScores();
+  const share=getShare();
+  const rank=getPlayerRank();
+  const penalty=getRentPenalty();
+  
+  let compTxt="";
+  scores.comps.sort((a,b)=>b.score-a.score).forEach(c=>{
+    const comp=getCompetitor(c.id);
+    compTxt+="\n  "+c.name+": "+cash(c.score)+" ("+Math.round(c.score/(scores.player+scores.totalComp)*100)+"%)";
+  });
+  
+  alert("📊 التقرير الكامل\n\n"+game.companyName+
+    "\nاليوم: "+game.day+
+    "\nالترتيب: #"+rank+
+    "\nالرصيد: "+cash(game.money)+
+    "\nالمباني: "+cash(buildings)+
+    "\nالأراضي: "+cash(emptyLands)+
+    "\nالدين: "+cash(game.debt)+
+    "\nالثروة: "+cash(calcWealth())+
+    "\nالإيجار اليومي: "+cash(rent)+
+    (penalty>0?"\n📉 ضغط: -"+Math.round(penalty*100)+"%":"")+
+    "\n\n📋 ضريبة: "+taxInfo.count+" أرض = "+cash(taxInfo.tax)+"/يوم"+
+    "\n\n⚔️ المنافسون:"+compTxt+
+    "\n\n📊 السوق: "+marketCount()+" معروض | أحداث: "+game.activeEvents.length);
+}
+
+/* ============ BOOT ============ */
+load();
+createLots();
+update();
+showTab("market");
+startDayTimer();
+
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){if(!pausedAt)pausedAt=Date.now()}
+  else{if(pausedAt&&!game.timerPaused&&!pendingCall&&!weeklyReportOpen){lastDayTimestamp+=Date.now()-pausedAt;pausedAt=0}}
+});
+</script>
+</body>
+</html>
